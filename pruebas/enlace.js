@@ -3,13 +3,13 @@ const {_electron,chromium,devices}=require('playwright'),fs=require('fs'),os=req
 const w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,c)=>{console.log(c?'ok   ':'FALLA',n);if(!c)process.exitCode=1},W=path.join(__dirname,'../web'),P=process.env.HUB_APP||path.join(__dirname,'../pc'),EL=path.join(__dirname,'../pc/node_modules/electron/dist/electron');
 const ipR=Object.values(os.networkInterfaces()).flat().find(x=>x.family=='IPv4'&&!x.internal)?.address||'127.0.0.1';
 const D=fs.mkdtempSync(os.tmpdir()+'/hub-');
-const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no-sandbox',P],env:{...process.env,HUB_DATOS:D}});const p=await a.firstWindow();p.on('pageerror',e=>console.log('ERROR PC',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log('consola PC',m.text()));await p.waitForSelector('.he');return[a,p]};
+const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no-sandbox','--lang=es',P],env:{...process.env,HUB_DATOS:D}});const p=await a.firstWindow();p.on('pageerror',e=>console.log('ERROR PC',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log('consola PC',m.text()));await p.waitForSelector('.he');return[a,p]};
 const listo=async(f,t=9000)=>{for(const f0=Date.now();Date.now()-f0<t;await w(150))if(await f().catch(()=>0))return true;return false};
 (async()=>{let[a,p]=await pc();
 ok('PC arranca vacía',await p.evaluate(()=>document.querySelector('.he')&&!/Gimnasio lunes|Escribir media/.test(document.body.innerText)));
 await p.fill('#nplan','dentista hoy 16hs').catch(async()=>{await p.locator('[data-f=fplan] input').fill('dentista hoy 16hs')});await p.locator('[data-f=fplan] input').press('Enter');await p.click('[data-a=agua][data-n="1"]');await w(300);
 await p.evaluate(()=>location.hash='yo');await p.click('[data-a=enlazar]');await p.waitForSelector('#codigo');const cod=await p.textContent('#codigo');ok('código '+cod.length,/^[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(cod));await w(500);await p.screenshot({path:'/tmp/s-pc-yo.png'});
-const b=await chromium.launch(),c=await b.newContext({...devices['Pixel 7']});let red=true;
+const b=await chromium.launch(),c=await b.newContext({locale:'es-AR',...devices['Pixel 7']});let red=true;
 await c.route('https://hub.app.local/**',r=>{const f=path.join(W,new URL(r.request().url()).pathname);r.fulfill(fs.existsSync(f)?{body:fs.readFileSync(f),contentType:f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'font/woff2'}:{status:404})});
 await c.exposeFunction('__red',(url,q)=>red?new Promise(r=>{const x=http.request(url,{method:'POST'},s=>{let t='';s.on('data',d=>t+=d);s.on('end',()=>r({e:s.statusCode,t:s.statusCode==200?t:''}))});x.on('error',()=>r({e:0,t:''}));x.end(q)}):{e:0,t:''});
 await c.addInitScript(ip=>{window.Nativo={leer:()=>localStorage.getItem('arch'),guardar:s=>localStorage.setItem('arch',s),nombre:()=>'Pixel 7',copiar(){},dictar(){__dictado('comprar pan')},pedir:(i,u,q)=>{__red(u,q).then(r=>__nat(i,r))},buscar:i=>setTimeout(()=>__nat(i,{l:['127.0.0.1',ip]}),50)}},ipR);

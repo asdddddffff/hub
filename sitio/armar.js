@@ -8,7 +8,7 @@ let h=fs.readFileSync(W+'/index.html','utf8');const r=(a,b)=>{if(h.split(a).leng
 r("connect-src 'none'","connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'");
 r('content="width=device-width,initial-scale=1">','content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="description" content="Planificador personal"><meta name="theme-color" content="#210E15"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">\n<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">');
 fs.writeFileSync(D+'/index.html',h);for(const f of['manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png'])fs.copyFileSync(path.join(__dirname,f),D+'/'+f);
-const L=['./index.html','./version.js','./sinc.js','./qr.js','./manifest.webmanifest','./icono-180.png','./icono-192.png',...fs.readdirSync(W+'/fuentes').map(f=>'./fuentes/'+f)];
+const L=['./index.html','./version.js','./sinc.js','./qr.js','./idiomas.js','./manifest.webmanifest','./icono-180.png','./icono-192.png',...fs.readdirSync(W+'/fuentes').map(f=>'./fuentes/'+f)];
 fs.writeFileSync(D+'/sw.js',fs.readFileSync(__dirname+'/sw.js','utf8').replace('__V__',v).replace('__L__',JSON.stringify(L)));fs.writeFileSync(D+'/.nojekyll','');
 // versión de la PC
 const t=fs.mkdtempSync(require('os').tmpdir()+'/hub-asar-');for(const f of['arranque.js','main.js','preload.js','sinc.js'])fs.copyFileSync(R+'/pc/'+f,t+'/'+f);

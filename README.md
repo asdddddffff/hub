@@ -10,6 +10,7 @@ Los datos no están en este repositorio. Quedan en cada equipo y, si se conectan
 ## Carpetas
 
 - `web/`: las pantallas, iguales en todos lados. `web/sinc.js` une y cifra los datos.
+- `web/idiomas.js`: traducciones al inglés y al portugués. La clave es el texto en español.
 - `pc/`: aplicación de Windows (Electron). `arranque.js` elige la versión más nueva que se haya bajado.
 - `sitio/`: lo que convierte `web/` en la página del iPhone.
 - `liviano/`: instalador de la PC, que baja Electron de su sitio oficial.
@@ -29,7 +30,7 @@ Si cambia el número grande de Electron, hay que reinstalar la PC a mano: la app
 
 ## Pruebas
 
-`node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`).
+`node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) `colores.js` (colores e idioma en la PC) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`). `node pruebas/idiomas.js` avisa si algún texto quedó sin traducir.
 
 ## Dónde están los datos
 

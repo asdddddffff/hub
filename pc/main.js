@@ -77,10 +77,14 @@ ipcMain.on('version',(e,q)=>{if(!mia(e))return;if(q=='busca')busca();if(q=='esta
 ipcMain.once('anda',()=>{versionBien();setTimeout(busca,process.env.HUB_SITIO?500:6000);setInterval(busca,3*36e5)});
 
 /* ---- ventana ---- */
+let asp={b:'#210E15',f:'#F5E7DA',claro:false,idi:'es'};
+const aspOk=a=>a&&/^#[0-9A-F]{6}$/i.test(a.b)&&/^#[0-9A-F]{6}$/i.test(a.f)&&/^(es|en|pt)$/.test(a.idi)?{b:a.b,f:a.f,claro:!!a.claro,idi:a.idi}:null;
+ipcMain.on('aspecto',(e,a)=>{if(!mia(e)||!(a=aspOk(a)))return;asp=a;nativeTheme.themeSource=a.claro?'light':'dark';win.setBackgroundColor(a.b);try{win.setTitleBarOverlay({color:a.b,symbolColor:a.f,height:34})}catch{}try{escribe('aspecto.json',JSON.stringify(a))}catch(x){console.error(x)}});
+const MENU={es:['Cortar','Copiar','Pegar'],en:['Cut','Copy','Paste'],pt:['Recortar','Copiar','Colar']};
 function abrir(){
   let b={width:1320,height:900};try{const v=JSON.parse(lee('ventana.json')),d=screen.getDisplayMatching(v).workArea;if(v.x<d.x+d.width-80&&v.x+v.width>d.x+80&&v.y>=d.y-10&&v.y<d.y+d.height-60)b=v}catch{}
-  win=new BrowserWindow({width:b.width,height:b.height,x:b.x,y:b.y,minWidth:380,minHeight:560,show:false,backgroundColor:'#210E15',title:'Hub',icon:path.join(__dirname,'recursos','icono.png'),
-    titleBarStyle:'hidden',titleBarOverlay:{color:'#210E15',symbolColor:'#F5E7DA',height:34},
+  win=new BrowserWindow({width:b.width,height:b.height,x:b.x,y:b.y,minWidth:380,minHeight:560,show:false,backgroundColor:asp.b,title:'Hub',icon:path.join(__dirname,'recursos','icono.png'),
+    titleBarStyle:'hidden',titleBarOverlay:{color:asp.b,symbolColor:asp.f,height:34},
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:false}});
   if(b.max)win.maximize();
   win.once('ready-to-show',()=>win.show());const v=win;setTimeout(()=>{if(!v.isDestroyed()&&!v.isVisible())v.show()},5000);
@@ -88,10 +92,10 @@ function abrir(){
   win.on('closed',()=>win=null);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('hub://app/'))e.preventDefault()});
-  win.webContents.on('context-menu',(_,p)=>{if(p.isEditable||p.selectionText)Menu.buildFromTemplate([{label:'Cortar',role:'cut',enabled:p.editFlags.canCut},{label:'Copiar',role:'copy',enabled:p.editFlags.canCopy},{label:'Pegar',role:'paste',enabled:p.editFlags.canPaste}]).popup()});
+  win.webContents.on('context-menu',(_,p)=>{if(p.isEditable||p.selectionText)Menu.buildFromTemplate([{label:MENU[asp.idi][0],role:'cut',enabled:p.editFlags.canCut},{label:MENU[asp.idi][1],role:'copy',enabled:p.editFlags.canCopy},{label:MENU[asp.idi][2],role:'paste',enabled:p.editFlags.canPaste}]).popup()});
   win.loadURL('hub://app/index.html')}
 app.whenReady().then(()=>{
-  nativeTheme.themeSource='dark';Menu.setApplicationMenu(null);
+  try{asp=aspOk(JSON.parse(lee('aspecto.json')))||asp}catch{}nativeTheme.themeSource=asp.claro?'light':'dark';Menu.setApplicationMenu(null);
   protocol.handle('hub',q=>{const u=new URL(q.url),f=path.normalize(path.join(WEB,decodeURIComponent(u.pathname)));if(u.host!='app'||!f.startsWith(WEB+path.sep))return new Response('',{status:404});return net.fetch(pathToFileURL(f).href)});
   session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
   session.defaultSession.webRequest.onBeforeRequest((d,ok)=>ok({cancel:!/^(hub|file|devtools|data|blob):/.test(d.url)}));
