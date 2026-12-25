@@ -1,0 +1,51 @@
+{
+  "name": "hub",
+  "productName": "Hub",
+  "version": "1.1.0",
+  "description": "Hub, planificador personal",
+  "author": "Hub",
+  "private": true,
+  "main": "arranque.js",
+  "scripts": {
+    "start": "electron .",
+    "instalador": "electron-builder --win dir --x64 && makensis -V2 instalador.nsi"
+  },
+  "build": {
+    "appId": "com.hub.planificador",
+    "productName": "Hub",
+    "directories": {
+      "output": "../salida",
+      "buildResources": "recursos"
+    },
+    "files": [
+      "arranque.js",
+      "main.js",
+      "preload.js",
+      "sinc.js",
+      {
+        "from": "../web",
+        "to": "web"
+      },
+      {
+        "from": "recursos",
+        "to": "recursos",
+        "filter": [
+          "icono.png"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "win": {
+      "icon": "recursos/icono.ico",
+      "target": "dir"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

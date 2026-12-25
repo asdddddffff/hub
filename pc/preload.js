@@ -1,0 +1,9 @@
+const {contextBridge:c,ipcRenderer:i}=require('electron');
+c.exposeInMainWorld('nativo',{
+  leer:()=>i.sendSync('leer'),guardar:s=>i.send('guardar',String(s)),
+  enlazar:()=>i.send('enlace','abrir'),nuevo:()=>i.send('enlace','nuevo'),cortar:()=>i.send('enlace','cortar'),
+  nubeLee:()=>i.sendSync('nube-lee'),nubeGuarda:s=>i.send('nube-guarda',String(s)),github:o=>i.invoke('github',o),abre:k=>i.send('abre',String(k)),
+  buscaVersion:()=>i.send('version','busca'),actualizar:()=>i.send('version','usa'),anda:()=>i.send('anda'),alNovedad:f=>{i.on('novedad',(_,e)=>f(e));i.send('version','estado')},
+  alCambiar:f=>{i.on('enlace',(_,e)=>f(e));i.send('enlace','estado')},
+  alPedir:f=>i.on('pedido',async(_,n,q)=>{let r;try{r=await f(q)}catch{r={error:1}}i.send('respuesta',n,r)})
+});

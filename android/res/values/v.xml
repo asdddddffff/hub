@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="base">#FF210E15</color>
+  <style name="Hub" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/base</item>
+    <item name="android:statusBarColor">@color/base</item>
+    <item name="android:navigationBarColor">@color/base</item>
+    <item name="android:colorAccent">#FFFF7657</item>
+  </style>
+</resources>

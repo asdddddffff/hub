@@ -1,0 +1,10 @@
+node_modules/
+salida/
+entrega/
+android/llave/
+android/herramientas/
+android/construido/
+pruebas/android/target/
+*.log
+*.args
+liviano/Hub-PC/archivos/app.asar

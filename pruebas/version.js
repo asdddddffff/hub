@@ -1,0 +1,19 @@
+// La PC se actualiza sola desde una página de mentira: xvfb-run node version.js
+const {_electron}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{execFileSync}=require('child_process');
+const w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,c)=>{console.log(c?'ok   ':'FALLA',n);if(!c)process.exitCode=1},listo=async(f,t=9000)=>{for(const i=Date.now();Date.now()-i<t;await w(150))if(await f().catch(()=>0))return true;return false};
+const R=path.join(__dirname,'..'),EL=R+'/pc/node_modules/electron/dist/electron',D=fs.mkdtempSync(os.tmpdir()+'/hub-'),SI=fs.mkdtempSync(os.tmpdir()+'/sitio-'),ASAR=R+'/pc/node_modules/.bin/asar';fs.mkdirSync(SI+'/pc');
+const saca=(v,cambio,mal)=>{const t=fs.mkdtempSync(os.tmpdir()+'/v-');execFileSync(ASAR,['extract',R+'/docs/pc/'+fs.readdirSync(R+'/docs/pc').find(x=>x.endsWith('.asar')),t]);for(const f of['web/version.js','package.json'])fs.writeFileSync(t+'/'+f,fs.readFileSync(t+'/'+f,'utf8').replace(/1\.1\.\d+/,v));cambio?.(t);const a=`${SI}/pc/hub-${v}.asar`;execFileSync(ASAR,['pack',t,a]);fs.writeFileSync(SI+'/pc/version.json',JSON.stringify({v,motor:45,sha256:mal||crypto.createHash('sha256').update(fs.readFileSync(a)).digest('hex')}))};
+(async()=>{const g=await require('./github.js')(()=>SI);
+const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no-sandbox',fs.realpathSync(R+'/docs/pc/'+fs.readdirSync(R+'/docs/pc').find(x=>x.endsWith('.asar')))],env:{...process.env,HUB_DATOS:D,HUB_SITIO:g.url+'/hub/'}}),p=await a.firstWindow();await p.waitForSelector('.he');await p.evaluate(()=>{location.hash='yo'});return[a,p]};
+const txt=p=>p.innerText('#v'),base=JSON.parse(fs.readFileSync(R+'/docs/pc/version.json')).v;
+let[a,p]=await pc();ok('sin página no molesta',await listo(async()=>/No pude buscar/.test(await txt(p))));
+await p.evaluate(()=>{location.hash='hoy'});await p.locator('[data-f=flista] input').fill('Queda');await p.locator('[data-f=flista] input').press('Enter');await p.evaluate(()=>{location.hash='yo'});
+saca('1.2.0',null,'0'.repeat(64));await p.click('[data-a=buscaV]');await w(1500);ok('descarga dañada: no la usa',await listo(async()=>/No pude buscar/.test(await txt(p)))&&!fs.existsSync(D+'/version/hub-1.2.0.asar'));
+saca('1.2.0');await p.click('[data-a=buscaV]');ok('la baja y avisa',await listo(async()=>/1\.2\.0 ya está lista/.test(await txt(p))&&/versión nueva/.test(await p.textContent('#toast'))));await p.screenshot({path:'/tmp/v-1.png'});await a.close();
+[a,p]=await pc();ok('al reabrir usa la nueva, con los datos',await listo(async()=>/Versión 1\.2\.0/.test(await txt(p)))&&JSON.parse(fs.readFileSync(D+'/datos.json')).lista[0].t=='Queda');ok('avisa que se actualizó',/actualizó a la 1\.2\.0/.test(await p.textContent('#toast')));
+ok('queda como última',await listo(async()=>/última versión/.test(await txt(p))));
+saca('1.2.1',t=>fs.writeFileSync(t+'/web/index.html','<p>rota</p>'));await p.click('[data-a=buscaV]');await listo(async()=>/1\.2\.1 ya/.test(await txt(p)));await a.close();
+// la rota no llega a pintar: se abre dos veces y vuelve a la instalada
+for(let i=0;i<2;i++){a=await _electron.launch({executablePath:EL,args:['--no-sandbox',R+'/docs/pc/hub-'+base+'.asar'],env:{...process.env,HUB_DATOS:D,HUB_SITIO:g.url+'/hub/'}});p=await a.firstWindow();await w(1200);await a.close()}
+[a,p]=await pc();ok('una versión rota se descarta sola',await listo(async()=>new RegExp('Versión '+base.replaceAll('.','\\.')).test(await txt(p))));ok('y no la vuelve a bajar',await listo(async()=>/última versión/.test(await txt(p))));
+saca('1.2.2');await p.click('[data-a=buscaV]');ok('la siguiente buena sí',await listo(async()=>/1\.2\.2 ya está lista/.test(await txt(p))));await a.close();g.cierra()})().catch(e=>{console.log('ROTO',e.message.slice(0,600));process.exit(1)});
