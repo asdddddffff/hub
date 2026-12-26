@@ -2,7 +2,7 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
-!define V "1.3.1"
+!define V "1.4.0"
 !define CLAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Hub-Planificador"
 Name "Hub"
 OutFile "../salida/Hub-Instalador.exe"
