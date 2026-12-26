@@ -87,17 +87,19 @@ const conMarcas = S => { const l = (S.recs || []).map(AV.sano), m = leeM().m; fo
 const enlace = (k, que) => { let u; try { u = URLScheme.forRunningScript().split('?')[0]; } catch (e) { u = 'scriptable:///run/' + encodeURIComponent(Script.name()); } return `${u}?k=${encodeURIComponent(k)}&que=${que}`; };
 /* deja puestos los avisos que tocan y saca los que ya no; devuelve cuántos quedaron */
 async function pone(S) {
-  const recs = conMarcas(S), s = AV.programa(recs, new Date(), idi), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.en, a.bot].join('|');
-  const hecha = k => { const p = AV.parte(k), r = p && recs.find(x => x.id == p.id); return !r || !r.act || !r.cel || AV.hecha(r, p.d, p.i); }, saca = [];
+  const SOLOF = 'hub-solo-fechas', recs = conMarcas(S), ya = new Date(), s = AV.programa(recs, ya, idi, !(Keychain.contains(SOLOF) && Keychain.get(SOLOF) == HUB_W)), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.rep ? 'R' + a.rep : a.en, a.bot].join('|');
+  const hecha = k0 => { const p = AV.parte(AV.resuelve(k0, recs, ya)), r = p && recs.find(x => x.id == p.id); return !r || !r.act || !r.cel || AV.hecha(r, p.d, p.i); }, saca = [];
   for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (n.identifier.endsWith('|luego')) { if (hecha(u.k)) saca.push(n.identifier); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
   if (saca.length) await Notification.removePending(saca);
   const viejas = (await Notification.allDelivered()).filter(n => n.identifier.startsWith('hub|') && n.identifier != 'hub|fin' && hecha((n.userInfo || {}).k)).map(n => n.identifier); if (viejas.length) await Notification.removeDelivered(viejas);
   for (const a of quiero.values()) await avisa(a, firma(a));
+  /* control: si el iPhone entendió otro día u otra hora en los que se repiten, vuelve a ponerlos uno por uno, con fecha */
+  if ([...quiero.values()].some(a => a.rep)) { const en = new Map(s.filter(a => a.rep).map(a => [a.id, a.en])); if ((await Notification.allPending()).some(n => en.has(n.identifier) && n.nextTriggerDate && en.get(n.identifier) > Date.now() + 6e4 && Math.abs(n.nextTriggerDate - en.get(n.identifier)) > 12e4)) { Keychain.set(SOLOF, HUB_W); return pone(S); } }
   return s.length;
 }
 async function avisa(a, s) {
   const n = new Notification(); n.identifier = a.id; n.title = a.t; n.body = a.x; n.sound = 'default'; n.threadIdentifier = 'hub|' + a.r; n.userInfo = { k: a.k, s }; n.openURL = enlace(a.k, 'ver');
-  if (a.k) { n.addAction(a.bot, enlace(a.k, 'hecho')); n.addAction(AV.tx(idi, 'luego'), enlace(a.k, 'luego')); } n.setTriggerDate(new Date(a.en)); await n.schedule();
+  if (a.k) { n.addAction(a.bot, enlace(a.k, 'hecho')); n.addAction(AV.tx(idi, 'luego'), enlace(a.k, 'luego')); } if (!a.rep) n.setTriggerDate(new Date(a.en)); else if (a.rep[0]) n.setWeeklyTrigger(a.rep[0], a.rep[1], a.rep[2], true); else n.setDailyTrigger(a.rep[1], a.rep[2], true); await n.schedule();
 }
 /* manda a GitHub lo marcado y cuántos avisos hay puestos, para que Hub lo muestre */
 async function manda(c, cuantos) {
@@ -112,10 +114,11 @@ async function manda(c, cuantos) {
 }
 /* se tocó un aviso o uno de sus botones */
 async function responde(S, k, que) {
+  const rs = (S.recs || []).map(AV.sano); k = AV.resuelve(k, rs);
   const p = AV.parte(k), r = p && (S.recs || []).map(AV.sano).find(x => x.id == p.id); if (!r) return false;
   if (que == 'ver') { const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(conMarcas(S).find(x => x.id == p.id), { d: p.d, i: p.i }, idi); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
   if (!que) return true;
-  const suyos = l => l.filter(n => n.identifier.startsWith('hub|') && (n.userInfo || {}).k == k).map(n => n.identifier), pen = suyos(await Notification.allPending()), ent = suyos(await Notification.allDelivered());
+  const suyos = (l, de) => l.filter(n => n.identifier.startsWith('hub|') && de((n.userInfo || {}).k) == k).map(n => n.identifier), pen = suyos(await Notification.allPending(), x => x), ent = suyos(await Notification.allDelivered(), x => AV.resuelve(x, rs));
   if (pen.length && que == 'hecho') await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
   if (que == 'quita' && Date.now() - (leeM().m[k] || 0) < 2000) return true; /* fue un doble toque */
   if (que == 'hecho' || que == 'quita') { const g = leeM(); g.m = junta(g.m, { [k]: que == 'quita' ? -Date.now() : Date.now() }); g.falta = 1; guardaM(g); }
@@ -213,7 +216,7 @@ async function principal() {
   let c = Keychain.contains(LLAVE) ? Keychain.get(LLAVE) : '', S = null, error = '';
   const usa = o => { S = o; if (TX[S.ajustes.idioma]) idi = S.ajustes.idioma; };
   for (let nuevo = false; ;) {
-    if (!c && !enWidget()) { c = await pide(error && t(error)); if (!c) return; nuevo = true; }
+    if (!c && !enWidget() && config.runsInApp !== false) { c = await pide(error && t(error)); if (!c) return; nuevo = true; }
     if (!c) break;
     try { usa(await baja(parte(c))); Keychain.set(LLAVE, c); try { Keychain.set(GUARDADO, JSON.stringify(poda(S))); } catch (e) {} if (nuevo) { const a = new Alert(); a.title = t('bien'); a.message = t('bienm'); a.addAction('OK'); await a.presentAlert(); } break; }
     catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'red' || enWidget()) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
@@ -221,7 +224,7 @@ async function principal() {
   if (S) { let n = -1; try { n = await pone(S); } catch (e) {} if (n >= 0 && c && !error) try { await manda(parte(c), n); } catch (e) {} }
   const w = arma(S && resumen(S), config.widgetFamily || 'large', S, error && t(error));
   if (S) try { await actualiza(); } catch (e) {}
-  if (enWidget()) Script.setWidget(w); else await w.presentLarge();
+  if (enWidget()) Script.setWidget(w); else if (config.runsInApp !== false) await w.presentLarge(); /* desde Atajos trabaja callado */
   Script.complete();
 }
 await principal();

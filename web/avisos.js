@@ -37,20 +37,46 @@
   };
   const proximas = (r, ya = new Date(), dias = 14) => { const l = []; for (let n = -1, h = iso(ya); n < dias; n++) { const d = mas(h, n); if (toca(r, d)) l.push(...tomas(r, d).filter(q => q.x > ya && !q.ok)); } return l; };
   const cuerpo = (r, q, idi) => { const n = llevas(r, q.d); return (r.veces == 1 ? tx(idi, 'una') : tx(idi, 'de', q.i + 1, r.veces)) + (n ? ' ' + tx(idi, 'lleva', n) : ''); };
-  /* iPhone: iOS guarda hasta 64 avisos por app. Primero uno por cada vez; lo que sobra insiste en los que no se quitan */
-  const INSISTE = [5, 10, 15, 20, 30, 45, 60];
-  function programa(recs, ya = new Date(), idi = 'es') {
-    const l = recs.filter(r => r.act && r.cel), todas = l.flatMap(r => proximas(r, ya).map(q => ({ r, q }))).sort((a, b) => a.q.x - b.q.x), fijos = l.some(r => r.fijo), base = todas.slice(0, fijos ? 38 : 58), s = [];
+  /* un aviso que se repite no sabe de qué día es: vale por la última vez que sonó */
+  const resuelve = (k, recs, ya = new Date()) => {
+    const m = /^(.+)\|\*\|(\d+)$/.exec(k || ''), r = m && recs.find(x => x.id == m[1]); if (!m) return k; if (!r || +m[2] >= r.veces) return '';
+    for (let n = 0, h = iso(ya); n < 9; n++) { const d = mas(h, -n), q = toca({ ...r, act: true }, d) && tomas(r, d)[+m[2]]; if (q && q.x <= ya) return q.k; }
+    return '';
+  };
+  /* iPhone: iOS guarda hasta 64 avisos por app, y uno que se repite ocupa un solo lugar para siempre.
+     1. Cada vez del día va como aviso que se repite (todos los días, o uno por cada día de la semana elegido).
+     2. Va con fecha solo cuando el próximo tiene que ser distinto: ya está marcado, o tiene que decir cuántos van hoy. También si no entran todos.
+     3. Lo que sobra insiste en los que no se quitan, primero los más cercanos.
+     Si algo con fecha se puede terminar, el último aviso lo dice. */
+  const INSISTE = [5, 10, 15, 20, 30, 45, 60], TOPE = 58, REPITE = 34;
+  function programa(recs, ya = new Date(), idi = 'es', repite = true) {
+    const l = recs.filter(r => r.act && r.cel), fijos = l.some(r => r.fijo), s = [], cuesta = r => r.veces * (r.dias ? r.dias.length : 1), van = new Set(), orden = (a, b) => a.q.x - b.q.x;
     const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi), en: +x, bot: boton(r, idi) });
-    for (const o of base) s.push(aviso(o, o.q.x, 0));
-    let quedan = 20; const ahora = l.filter(r => r.fijo).map(r => ({ r, q: vigente(r, ya) })).filter(o => o.q);
-    for (const o of [...ahora, ...base.filter(o => o.r.fijo)]) {
-      const sig = [...tomas(o.r, o.q.d)].find(q => q.x > o.q.x)?.x, t0 = +o.q.x, atras = ahora.includes(o);
-      const m = atras ? [...INSISTE, ...Array.from({ length: 44 }, (_, j) => 75 + j * 15)] : INSISTE; let van = 0;
-      for (const z of m) { const x = t0 + z * 6e4; if (quedan && van < 8 && x > +ya + 2e4 && !(sig && x >= +sig)) { quedan--; van++; s.push(aviso(o, x, z)); } }
+    let lugar = REPITE; if (repite) for (const r of [...l].sort((a, b) => cuesta(a) - cuesta(b))) if (cuesta(r) <= lugar) { lugar -= cuesta(r); van.add(r); }
+    const sueltas = [], cadenas = [];
+    for (const r of l) {
+      if (!van.has(r)) { sueltas.push(...proximas(r, ya).map(q => ({ r, q }))); continue; }
+      const h = iso(ya), todas = []; for (let n = -1; n < 15; n++) { const d = mas(h, n); if (toca(r, d)) todas.push(...tomas(r, d).filter(q => q.x > ya)); }
+      const grupos = {}; for (const q of todas) (grupos[q.i + (r.dias ? 's' + (q.x.getDay() + 1) : '')] ||= []).push(q);
+      for (const g in grupos) {
+        const lq = grupos[g], q = lq[0];
+        if (!q.ok && !llevas(r, q.d)) s.push({ ...aviso({ r, q }, q.x, 0), id: `hub|${r.id}|*|${g}`, k: `${r.id}|*|${q.i}`, rep: [r.dias ? q.x.getDay() + 1 : 0, q.x.getHours(), q.x.getMinutes()] });
+        else { const c = lq.filter(o => !o.ok).slice(0, r.dias ? 1 : 5).map(q => ({ r, q })); sueltas.push(...c); if (c.length) cadenas.push(c); }
+      }
     }
-    const u = base[base.length - 1]; if (u) s.push({ id: 'hub|fin', k: '', r: 'fin', t: tx(idi, 'fin'), x: tx(idi, 'finT'), en: +u.q.x + 6e4, bot: '' });
+    const libre = TOPE - s.length, base = sueltas.sort(orden).slice(0, fijos ? Math.max(Math.ceil(libre * .6), libre - 20) : libre), dentro = new Set(base);
+    for (const o of base) s.push(aviso(o, o.q.x, 0));
+    let quedan = TOPE - s.length; const ahora = l.filter(r => r.fijo).map(r => ({ r, q: vigente(r, ya) })).filter(o => o.q);
+    const siguen = l.filter(r => r.fijo && van.has(r)).flatMap(r => proximas(r, ya, 4).map(q => ({ r, q }))).concat(base.filter(o => o.r.fijo && !van.has(o.r))).sort(orden);
+    for (const o of [...ahora, ...siguen]) {
+      const sig = [...tomas(o.r, o.q.d)].find(q => q.x > o.q.x)?.x, t0 = +o.q.x, atras = ahora.includes(o);
+      const m = atras ? [...INSISTE, ...Array.from({ length: 44 }, (_, j) => 75 + j * 15)] : INSISTE; let puestos = 0;
+      for (const z of m) { const x = t0 + z * 6e4; if (quedan && puestos < 8 && x > +ya + 2e4 && !(sig && x >= +sig)) { quedan--; puestos++; s.push(aviso(o, x, z)); } }
+    }
+    /* hasta cuándo alcanza lo que tiene fecha */
+    const fin = [base.filter(o => !van.has(o.r)), ...cadenas.map(c => c.filter(o => dentro.has(o)))].map(c => c.length ? +c[c.length - 1].q.x : 0).filter(Boolean);
+    if (fin.length) s.push({ id: 'hub|fin', k: '', r: 'fin', t: tx(idi, 'fin'), x: tx(idi, 'finT'), en: Math.min(...fin) + 6e4, bot: '' });
     return s;
   }
-  raiz.Avisos = { FIJO, LUEGO, TX, tx, boton, iso, mas, sano, entra, tomas, toca, hecha, llevas, pone, parte, vigente, proximas, cuerpo, programa };
+  raiz.Avisos = { FIJO, LUEGO, TX, tx, boton, iso, mas, sano, entra, tomas, toca, hecha, llevas, pone, parte, vigente, proximas, cuerpo, resuelve, programa };
 })(globalThis);
