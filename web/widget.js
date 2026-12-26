@@ -103,11 +103,11 @@ async function avisa(a, s) {
 }
 /* manda a GitHub lo marcado y cuántos avisos hay puestos, para que Hub lo muestre */
 async function manda(c, cuantos) {
-  const g = leeM(), dia = AV.iso(new Date()), v = cuantos + ' ' + dia + ' ' + HUB_W; if (!g.falta && g.v == v) return;
+  const g = leeM(), dia = AV.iso(new Date()), v = cuantos + ' ' + dia + ' ' + puesta; if (!g.falta && g.v == v) return;
   for (let i = 0; i < 2; i++) {
     const { q, t: s } = await pedido(c, 'marcas.txt'); if (q != 200 && q != 404) return; let sha, m = leeM().m;
     if (q == 200) { const j = JSON.parse(s); sha = j.sha; try { m = junta(abre(c, Data.fromBase64String(j.content.replace(/\s/g, '')).toRawString()).m, m); } catch (e) {} }
-    const iv = [0, 0].map(() => UUID.string().replace(/-/g, '').slice(0, 12)).join('').match(/../g).map(x => parseInt(x, 16)), d = Data.fromString(JSON.stringify({ m, v: { f: Date.now(), n: cuantos, w: HUB_W } })).getBytes();
+    const iv = [0, 0].map(() => UUID.string().replace(/-/g, '').slice(0, 12)).join('').match(/../g).map(x => parseInt(x, 16)), d = Data.fromString(JSON.stringify({ m, v: { f: Date.now(), n: cuantos, w: puesta } })).getBytes();
     const p = Data.fromBytes(Array.from(gcm(llaveDe(c), sinComprimir(d), Uint8Array.from(iv)))).toBase64String();
     const r = await pedido(c, 'marcas.txt', { message: 'Hub', content: Data.fromString('HUB1:' + p).toBase64String(), sha }); if (r.q == 200 || r.q == 201) { guardaM({ m, v }); return; } if (r.q != 409 && r.q != 422) return;
   }
@@ -204,17 +204,18 @@ async function pide(aviso) {
   const a = new Alert(); a.title = t('tit'); a.message = (aviso ? aviso + '\n\n' : '') + t('msg'); a.addTextField(t('ph'), ''); a.addAction(t('ok')); a.addCancelAction(t('no'));
   if (await a.presentAlert() == -1) return null; const c = a.textFieldValue(0); return parte(c) ? c.trim() : pide(t('mal'));
 }
-/* se actualiza solo: baja el widget nuevo de la misma página que Hub y lo guarda en su propio archivo; se usa desde la próxima vez */
-const SITIO = 'https://asdddddffff.github.io/hub/', VISTO = 'hub-visto';
+/* se actualiza solo: baja el widget nuevo de la misma página que Hub y lo guarda en su propio archivo; se usa desde la próxima vez.
+   Pregunta cada vez que el iPhone refresca el widget (son unos 100 bytes; los 4 minutos son por si hay varios widgets) y siempre que se abre */
+const SITIO = 'https://asdddddffff.github.io/hub/', VISTO = 'hub-visto'; let puesta = HUB_W;
 async function actualiza() {
-  if (Keychain.contains(VISTO) && Date.now() - Keychain.get(VISTO) < (enWidget() ? 6 * 36e5 : 6e4)) return;
+  if (Keychain.contains(VISTO) && enWidget() && Math.abs(Date.now() - Keychain.get(VISTO)) < 4 * 6e4) return;
   const trae = async a => { const r = new Request(SITIO + a + '?' + Date.now()); r.timeoutInterval = 12; const s = await r.loadString(); if (r.response.statusCode != 200) throw Error('red'); return s; };
   const v = JSON.parse(await trae('pc/version.json')).v, p = x => x.split('.').map(Number), [a, b] = [p(v), p(HUB_W)], i = a.findIndex((x, j) => x != b[j]); Keychain.set(VISTO, String(Date.now()));
   if (i < 0 || !(a[i] > b[i])) return;
   const s = await trae('widget-texto.js'), nuevo = JSON.parse(s.slice(s.indexOf('=') + 1, s.lastIndexOf(';')));
   if (!nuevo.startsWith(`const HUB_W = '${v}';`) || !nuevo.trim().endsWith('await principal();')) return;
   new (Object.getPrototypeOf(async () => {}).constructor)(nuevo); /* si vino mal escrito, corta acá y queda el de antes */
-  const f = module.filename, fm = f.includes('Mobile Documents') ? FileManager.iCloud() : FileManager.local(), viejo = fm.readString(f), d = viejo.indexOf('const HUB_W'); if (d >= 0) fm.writeString(f, viejo.slice(0, d) + nuevo);
+  const f = module.filename, fm = f.includes('Mobile Documents') ? FileManager.iCloud() : FileManager.local(), viejo = fm.readString(f), d = viejo.indexOf('const HUB_W'); if (d >= 0) { fm.writeString(f, viejo.slice(0, d) + nuevo); puesta = v; }
 }
 async function principal() {
   const q = args.queryParameters || {}, guardado = () => { try { return JSON.parse(Keychain.get(GUARDADO)); } catch (e) { return null; } };
@@ -231,9 +232,9 @@ async function principal() {
     try { usa(await baja(parte(c))); Keychain.set(LLAVE, c); try { Keychain.set(GUARDADO, JSON.stringify(poda(S))); } catch (e) {} if (nuevo) { const a = new Alert(); a.title = t('bien'); a.message = t('bienm'); a.addAction('OK'); await a.presentAlert(); } break; }
     catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'red' || enWidget()) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
   }
-  if (S) { let n = -1; try { n = await pone(S); } catch (e) {} if (n >= 0 && c && !error) try { await manda(parte(c), n); } catch (e) {} }
+  if (S) { let n = -1; try { n = await pone(S); } catch (e) {} if (!error) try { await actualiza(); } catch (e) {} if (n >= 0 && c && !error) try { await manda(parte(c), n); } catch (e) {} }
   const w = arma(S && resumen(S), config.widgetFamily || 'large', S, error && t(error));
-  if (S) try { await actualiza(); } catch (e) {}
+  if (puesta != HUB_W) w.refreshAfterDate = new Date(Date.now() + 6e4); /* recién cambiado: que se redibuje pronto con el nuevo */
   if (enWidget()) Script.setWidget(w); else if (config.runsInApp !== false) await w.presentLarge(); /* desde Atajos trabaja callado */
   Script.complete();
 }
