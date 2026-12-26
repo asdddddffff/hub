@@ -7,7 +7,7 @@ let win=null;
 if(!app.requestSingleInstanceLock())app.quit();
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
 app.commandLine.appendSwitch('no-proxy-server');app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.commandLine.appendSwitch('disable-component-update');app.commandLine.appendSwitch('disable-background-networking');app.commandLine.appendSwitch('disable-features','OptimizationHints,MediaRouter');
-app.setAppUserModelId('com.hub.planificador');
+const IDW='com.hub.planificador';app.setAppUserModelId(IDW);
 protocol.registerSchemesAsPrivileged([{scheme:'hub',privileges:{standard:true,secure:true}}]);
 
 /* ---- archivos: escritura completa o nada, y una copia por día (últimas 14) ---- */
@@ -97,6 +97,14 @@ const HACE={
 let turno=Promise.resolve();
 ipcMain.handle('pc-hace',(e,n,x)=>{if(!mia(e)||!Object.hasOwn(HACE,n))return{e:'No se puede'};const p=turno.then(()=>HACE[n](x)).then(r=>({r}),x=>({e:x.code=='ENOENT'?'No existe':String(x.message)}));turno=p;return p});
 
+/* ---- temperatura: Windows dice dónde está el equipo y Open-Meteo, cuántos grados hay ---- */
+const DONDE=`Add-Type -AssemblyName System.Device;$g=New-Object System.Device.Location.GeoCoordinateWatcher;$g.Start();$n=0
+while($n -lt 120 -and $g.Permission -ne 'Denied' -and ($g.Status -ne 'Ready' -or $g.Position.Location.IsUnknown)){Start-Sleep -Milliseconds 100;$n++}
+$l=$g.Position.Location;if($g.Permission -eq 'Denied'){'no'}elseif($l.IsUnknown){'falla'}else{$c=[Globalization.CultureInfo]::InvariantCulture;$l.Latitude.ToString('F3',$c)+' '+$l.Longitude.ToString('F3',$c)}`;
+ipcMain.handle('lugar',e=>!mia(e)||process.platform!='win32'?{e:'falla'}:new Promise(ok=>execFile('powershell.exe',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from('$ProgressPreference="SilentlyContinue";'+DONDE,'utf16le').toString('base64')],{timeout:25000,windowsHide:true},(x,s)=>{const m=/(-?\d+\.\d+) (-?\d+\.\d+)/.exec(s||'');ok(m?{a:+m[1],o:+m[2]}:{e:/^no/.test(s||'')?'no':'falla'})})));
+ipcMain.handle('clima',async(e,a,o)=>{if(!mia(e)||!(Math.abs(a)<=90&&Math.abs(o)<=180))return null;
+  try{const r=await pide(`${process.env.HUB_CLIMA||'https://api.open-meteo.com'}/v1/forecast?latitude=${+a}&longitude=${+o}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`,{ms:12000,tope:1e5});return r.s==200?JSON.parse(r.b.toString()):null}catch{return null}});
+
 /* ---- versiones nuevas: se bajan aparte, se comprueban y se usan al reabrir ---- */
 let nov={estado:''},buscando=false;
 const novedad=o=>{nov=o;if(win&&!win.isDestroyed())win.webContents.send('novedad',nov)};
@@ -124,6 +132,7 @@ function abrir(){
   win=new BrowserWindow({width:b.width,height:b.height,x:b.x,y:b.y,minWidth:380,minHeight:560,show:false,backgroundColor:asp.b,title:'Hub',icon:path.join(__dirname,'recursos','icono.png'),
     titleBarStyle:'hidden',titleBarOverlay:{color:asp.b,symbolColor:asp.f,height:34},
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:false}});
+  if(process.platform=='win32')try{const i=path.join(path.dirname(process.execPath),'icono.ico');win.setAppDetails({appId:IDW,appIconPath:fs.existsSync(i)?i:process.execPath,appIconIndex:0,relaunchCommand:`"${process.execPath}"`,relaunchDisplayName:'Hub'})}catch(e){console.error(e)}
   if(b.max)win.maximize();
   win.once('ready-to-show',()=>win.show());const v=win;setTimeout(()=>{if(!v.isDestroyed()&&!v.isVisible())v.show()},5000);
   win.on('close',()=>{try{escribe('ventana.json',JSON.stringify({...win.getNormalBounds(),max:win.isMaximized()}))}catch{}});
@@ -133,6 +142,7 @@ function abrir(){
   win.webContents.on('context-menu',(_,p)=>{if(p.isEditable||p.selectionText)Menu.buildFromTemplate([{label:MENU[asp.idi][0],role:'cut',enabled:p.editFlags.canCut},{label:MENU[asp.idi][1],role:'copy',enabled:p.editFlags.canCopy},{label:MENU[asp.idi][2],role:'paste',enabled:p.editFlags.canPaste}]).popup()});
   win.loadURL('hub://app/index.html')}
 app.whenReady().then(()=>{
+  if(process.platform=='win32')try{require('./accesos.js')({shell,id:IDW,exe:process.execPath,escritorio:app.getPath('desktop'),appdata:app.getPath('appData')})}catch(e){console.error(e)}
   try{asp=aspOk(JSON.parse(lee('aspecto.json')))||asp}catch{}nativeTheme.themeSource=asp.claro?'light':'dark';Menu.setApplicationMenu(null);
   protocol.handle('hub',q=>{const u=new URL(q.url),f=path.normalize(path.join(WEB,decodeURIComponent(u.pathname)));if(u.host!='app'||!f.startsWith(WEB+path.sep))return new Response('',{status:404});return net.fetch(pathToFileURL(f).href)});
   session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);

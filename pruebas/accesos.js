@@ -1,0 +1,7 @@
+// Los accesos directos de Hub llevan el nombre que junta el ícono y la ventana. node pruebas/accesos.js
+const fs=require('fs'),os=require('os'),path=require('path'),ok=(n,c)=>{console.log(c?'ok   ':'FALLA',n);if(!c)process.exitCode=1};
+const D=fs.mkdtempSync(os.tmpdir()+'/acc-'),A=D+'/app',E=D+'/esc',B=A+'/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar',P=A+'/Microsoft/Windows/Start Menu/Programs';for(const d of[E,B,P])fs.mkdirSync(d,{recursive:true});
+const pon=(f,o)=>fs.writeFileSync(f,JSON.stringify(o)),lee=f=>JSON.parse(fs.readFileSync(f)),shell={readShortcutLink:lee,writeShortcutLink:(f,op,o)=>{if(op!='update')throw Error(op);pon(f,{...lee(f),...o});return true}},exe='C:\\Hub\\Hub.exe',o={shell,id:'com.hub.planificador',exe,escritorio:E,appdata:A};
+pon(E+'/Hub.lnk',{target:exe,icon:'i.ico'});pon(P+'/Hub.lnk',{target:exe});pon(B+'/Hub.lnk',{target:'c:\\hub\\hub.exe'});pon(B+'/Discord.lnk',{target:'C:\\Discord.exe',appUserModelId:'d'});fs.writeFileSync(B+'/Roto.lnk','x');const ce=console.error;console.error=()=>{};
+const r=require('../pc/accesos.js')(o);ok('corrige escritorio, inicio y barra',r.length==3&&[E,P,B].every(d=>lee(d+'/Hub.lnk').appUserModelId==o.id));ok('conserva el resto del acceso directo',lee(E+'/Hub.lnk').icon=='i.ico');ok('no toca los de otros programas',lee(B+'/Discord.lnk').appUserModelId=='d');
+ok('la segunda vez no hace nada',require('../pc/accesos.js')(o).length==0);fs.rmSync(A,{recursive:true});ok('sin carpetas no falla',require('../pc/accesos.js')(o).length==0);console.error=ce;

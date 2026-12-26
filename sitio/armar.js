@@ -5,13 +5,13 @@ require(path.join(W,'version.js'));const v=globalThis.HUB.v,pk=JSON.parse(fs.rea
 if(pk.version!=v)throw Error(`version.js dice ${v} y package.json ${pk.version}`);
 fs.mkdirSync(D+'/pc',{recursive:true});fs.copyFileSync(W+'/sinc.js',R+'/pc/sinc.js');fs.cpSync(W,D,{recursive:true});
 let h=fs.readFileSync(W+'/index.html','utf8');const r=(a,b)=>{if(h.split(a).length!=2)throw Error('no encuentro '+a);h=h.replace(a,()=>b)};
-r("connect-src 'none'","connect-src https://api.github.com https://api.anthropic.com; manifest-src 'self'; worker-src 'self'");
+r("connect-src 'none'","connect-src https://api.github.com https://api.anthropic.com https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'");
 r('content="width=device-width,initial-scale=1">','content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="description" content="Planificador personal"><meta name="theme-color" content="#210E15"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">\n<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">');
 fs.writeFileSync(D+'/index.html',h);for(const f of['manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png'])fs.copyFileSync(path.join(__dirname,f),D+'/'+f);
-const L=['./index.html','./version.js','./sinc.js','./qr.js','./idiomas.js','./claude.js','./claude-sdk.js','./manifest.webmanifest','./icono-180.png','./icono-192.png',...fs.readdirSync(W+'/fuentes').map(f=>'./fuentes/'+f)];
+const L=['./index.html','./version.js','./sinc.js','./qr.js','./idiomas.js','./claude.js','./claude-sdk.js','./anio.js','./ciudades.js','./manifest.webmanifest','./icono-180.png','./icono-192.png',...fs.readdirSync(W+'/fuentes').map(f=>'./fuentes/'+f)];
 fs.writeFileSync(D+'/sw.js',fs.readFileSync(__dirname+'/sw.js','utf8').replace('__V__',v).replace('__L__',JSON.stringify(L)));fs.writeFileSync(D+'/.nojekyll','');
 // versión de la PC
-const t=fs.mkdtempSync(require('os').tmpdir()+'/hub-asar-');for(const f of['arranque.js','main.js','preload.js','sinc.js'])fs.copyFileSync(R+'/pc/'+f,t+'/'+f);
+const t=fs.mkdtempSync(require('os').tmpdir()+'/hub-asar-');for(const f of['arranque.js','main.js','preload.js','sinc.js','accesos.js'])fs.copyFileSync(R+'/pc/'+f,t+'/'+f);
 fs.writeFileSync(t+'/package.json',JSON.stringify({name:pk.name,productName:pk.productName,version:v,description:pk.description,author:pk.author,main:pk.main}));
 fs.cpSync(W,t+'/web',{recursive:true});fs.mkdirSync(t+'/recursos');fs.copyFileSync(R+'/pc/recursos/icono.png',t+'/recursos/icono.png');
 const a=`${D}/pc/hub-${v}.asar`;execFileSync(R+'/pc/node_modules/.bin/asar',['pack',t,a]);

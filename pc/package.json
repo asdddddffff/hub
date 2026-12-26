@@ -1,7 +1,7 @@
 {
   "name": "hub",
   "productName": "Hub",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Hub, planificador personal",
   "author": "Hub",
   "private": true,
@@ -22,6 +22,7 @@
       "main.js",
       "preload.js",
       "sinc.js",
+      "accesos.js",
       {
         "from": "../web",
         "to": "web"

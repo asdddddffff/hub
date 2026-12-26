@@ -38,6 +38,7 @@ await ya(m);ok('y sigue',await listo(async()=>agua(await S(m))==6));
 // se corta después de guardar: no se cuenta dos veces
 await va(m,'hoy');g.comeRespuesta=true;await m.click('[data-a=agua][data-n="1"]');await ya(m);await listo(async()=>!g.comeRespuesta);await w(600);await ya(m);await listo(async()=>/Última vez: recién\. $/.test(await m.textContent('#nube')));await ya(p);await listo(async()=>agua(await S(p))>=7);await w(500);ok('corte al guardar: cuenta una sola vez',agua(await S(p))==7&&agua(await S(m))==7);
 console.log('     reabriendo');await a.close();[a,p]=await pc();await va(p,'yo');ok('la PC reabre conectada',await listo(async()=>/Última vez/.test(await p.textContent('#nube'))));
+ok('conectada queda en una línea, al final',await p.locator('.unido').evaluate(e=>e.offsetHeight<80&&!e.nextElementSibling)&&!await p.locator('[data-a=enlazar]').count());await p.click('[data-a=verN]');ok('con Opciones se despliega',await p.locator('[data-a=verQr]').count()==1&&await p.locator('[data-a=enlazar]').count()==1);
 await p.click('[data-a=olvidarN]');await p.click('dialog .p.a');await w(200);ok('desconectar borra el permiso',!fs.existsSync(D+'/nube.json')&&await p.locator('#tok').count()==1);
 const nube=q=>q.textContent('#nube'),bien=q=>listo(async()=>/recién\.\s*$/.test(await nube(q)));
 // reconectar la PC conserva el código: el iPhone sigue andando
@@ -54,5 +55,5 @@ await ya(p);ok('la PC queda al día',await bien(p));await ya(m);ok('el iPhone vu
 // lo que subieron las versiones de antes (binario): GitHub lo devuelve cambiado; la PC lo reconoce por su huella y lo vuelve a subir
 await a.close();const N=JSON.parse(fs.readFileSync(D+'/nube.json')),nn=JSON.parse(N.p);g.archivo={content:atob(g.archivo.content).slice(5),sha:nn.sha};nn.et='';fs.writeFileSync(D+'/nube.json',JSON.stringify({p:JSON.stringify(nn)}));
 await ya(m);[a,p]=await pc();await va(p,'yo');ok('la PC rescata sola lo subido por la versión de antes',await listo(async()=>Buffer.from(g.archivo.content,'base64').toString().startsWith('HUB1:'))&&await bien(p)&&!await p.locator('#llaveMal').count());await ya(m);ok('y el iPhone se recupera sin poner el código',await bien(m)&&!await m.locator('#llaveMal').count());
-await m.click('[data-a=olvidarN]');await m.click('dialog .p.a');await m.fill('#codn',cod);await m.click('#fcod .p.a');ok('el código de antes sigue sirviendo',await bien(m));
+if(!await m.locator('[data-a=olvidarN]').count())await m.click('[data-a=verN]');await m.click('[data-a=olvidarN]');await m.click('dialog .p.a');await m.fill('#codn',cod);await m.click('#fcod .p.a');ok('el código de antes sigue sirviendo',await bien(m));
 await a.close();await b.close();g.cierra()})().catch(e=>{console.log('ROTO',e.message.slice(0,600));process.exit(1)});
