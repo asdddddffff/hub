@@ -9,6 +9,7 @@
 <script src="idiomas.js"></script>
 <script src="claude.js"></script>
 <script src="anio.js"></script>
+<script src="mov.js"></script>
 <style>
 @font-face{font-family:Onest;src:url(fuentes/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
 @font-face{font-family:Unbounded;src:url(fuentes/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:block}
@@ -184,7 +185,7 @@ label.l .in{font-size:16px}
 #wrap{border:0;border-radius:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
 .ws{position:relative;height:100%;display:flex;flex-direction:column;gap:14px;background:var(--b);color:var(--f);padding:calc(16px + env(safe-area-inset-top)) clamp(20px,6vw,90px) calc(18px + env(safe-area-inset-bottom));cursor:pointer}.pc .ws{padding-top:44px}
 .wp{display:flex;gap:5px;padding-right:60px;min-height:44px;align-items:center}.wp i{flex:1;height:4px;border-radius:2px;background:var(--line)}.wp i.s{background:var(--f)}.wx{position:absolute;top:calc(16px + env(safe-area-inset-top));right:clamp(20px,6vw,90px)}.pc .wx{top:44px}
-.wc{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.8vh,20px);outline:0;overflow-wrap:anywhere}.wc>*{animation:sube .5s cubic-bezier(.16,1,.3,1) backwards;flex:none}.wc>:nth-child(2){animation-delay:.07s}.wc>:nth-child(3){animation-delay:.14s}.wc>:nth-child(4){animation-delay:.21s}.wc>:nth-child(5){animation-delay:.28s}@keyframes sube{from{opacity:0;transform:translateY(26px)}}
+.wc{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.8vh,20px);outline:0;overflow-wrap:anywhere}.wc>*{animation:sube .5s cubic-bezier(.16,1,.3,1) backwards;flex:none}.wc>:nth-child(2){animation-delay:.07s}.wc>:nth-child(3){animation-delay:.14s}.wc>:nth-child(4){animation-delay:.21s}.wc>:nth-child(5){animation-delay:.28s}@keyframes sube{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
 .wc>:first-child{margin-top:auto}.wc>:last-child{margin-bottom:auto}
 .wk{font:700 clamp(20px,3vw,34px)/1.1 var(--d)}.wn{font:800 max(44px,min(220px,26vw,24vh,calc(86vw/(var(--l)*.78))))/.95 var(--d);white-space:nowrap;letter-spacing:-.06em}.wu{font:700 clamp(22px,3.4vw,44px)/1.1 var(--d);letter-spacing:-.02em}.wt{font-size:clamp(18px,1.9vw,24px);line-height:1.4;max-width:44ch}
 .wb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(4px,1vw,14px);height:clamp(90px,22vh,230px)}.wb div{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;text-align:center;font-weight:600;font-size:15px;color:var(--mut)}.wb .h{color:var(--f)}.wb i{display:block;height:max(4px,calc(var(--v)*(100% - 30px)));border-radius:8px;background:var(--line);transform-origin:bottom;animation:crece .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.15s + var(--i)*35ms)}.wb .h i{background:var(--a)}@keyframes crece{from{transform:scaleY(0)}}
@@ -193,6 +194,16 @@ label.l .in{font-size:16px}
 .wsol{width:min(100%,46vh);fill:var(--a)}.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vh,34px) 18px}.wg b{display:block;font:800 clamp(34px,6.4vw,96px)/1 var(--d);letter-spacing:-.05em}.wg span{font-size:clamp(16px,1.6vw,21px);color:var(--mut)}
 .wf{display:flex;align-items:center;justify-content:space-between;font-weight:600}.wf [disabled]{visibility:hidden}
 @media(max-width:640px){.wb{height:clamp(90px,27vh,260px)}.wg{grid-template-columns:repeat(2,minmax(0,1fr))}.ws2{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* movimiento: escala y tiempos de transitions.dev */
+:root{--suave:cubic-bezier(.22,1,.36,1);--rebote:cubic-bezier(.34,1.36,.64,1)}
+nav a{position:relative;isolation:isolate}nav a[aria-current],nav a[aria-current]:hover{background:none}nav a[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--f);transform-origin:center}
+.p,.chip,.tema,.niv button,.tubos button,nav a,#irC,.bu{transition:scale .25s var(--suave)}.p:active,.chip:active,.tema:active,.niv button:active,#irC:active,nav a:active{scale:.97;transition-duration:.08s}.p.r:active,.tubos button:active,.o:active::before{scale:.95;transition-duration:.08s}.p:disabled:active{scale:1}
+.o::before,.o::after{grid-area:1/1}.o::before{transition:scale .25s var(--suave)}.o[aria-checked=true]::before{content:""}.o[aria-checked=true]::after{content:"";width:13px;height:7px;border:solid var(--on);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+.o.t-marca::before{animation:t-caja .15s var(--suave) backwards}.o.t-marca::after{animation:t-tilde .35s var(--suave) .06s backwards}@keyframes t-caja{from{background:transparent;border-color:var(--mut)}}@keyframes t-tilde{from{clip-path:inset(-1px 101% -1px -1px)}to{clip-path:inset(-1px)}}
+.t-num,.t-num>span{display:inline-block;position:relative}.t-cif{animation:t-entra .5s var(--rebote) calc(var(--i)*40ms + 50ms) backwards}.t-cif::before{content:attr(data-v);position:absolute;inset:0;text-align:center;opacity:0}@keyframes t-entra{from{opacity:0;transform:translateY(.5em) scale(.7);filter:blur(2px)}}
+dialog{opacity:0;scale:.96;pointer-events:none;transition:opacity .15s var(--suave),scale .15s var(--suave),overlay .15s allow-discrete,display .15s allow-discrete}dialog[open]{opacity:1;scale:1;pointer-events:auto;transition-duration:.25s}dialog::backdrop{opacity:0;transition:opacity .15s var(--suave),overlay .15s allow-discrete,display .15s allow-discrete}dialog[open]::backdrop{opacity:1;transition-duration:.25s}@starting-style{dialog[open],dialog[open]::backdrop{opacity:0}dialog[open]{scale:.96}}
+#toast{transition:opacity .35s var(--suave),translate .35s var(--suave),scale .35s var(--suave),display .35s allow-discrete}#toast[hidden]{opacity:0;translate:0 16px;scale:.97;pointer-events:none;transition-duration:.25s}@starting-style{#toast:not([hidden]){opacity:0;translate:0 16px;scale:.97}}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{transition:none!important;animation:none!important}}
 </style></head><body>
 <div class="barra-pc"></div><header><div class="marca"><svg viewBox="0 0 46 30" aria-hidden="true"><path d="M7 23a16 16 0 0 1 32 0z" fill="var(--c-accent)"/><path d="M1 27.5h44" stroke="var(--c-ink)" stroke-width="3" stroke-linecap="round"/></svg></div><a id="irC" href="#claude" hidden></a><nav aria-label="Secciones" id="nav"></nav><div class="reloj" id="reloj"></div></header>
 <main id="v"></main>
@@ -318,7 +329,7 @@ async function sincNube(){if(!nu||nuC)return;nuC=true;const c=nu,ruta=`/repos/${
 const nuT={red:'Sin internet. Se une solo cuando vuelva.',permiso:'GitHub ya no acepta el permiso. Creá uno nuevo en la PC y volvé a conectar los equipos.',espera:'GitHub pidió esperar un rato. Sigue solo.',duda:'Revisando los datos…',llave:PC?'Lo guardado en GitHub se subió con otro código.':'Este código ya no sirve. En la PC, tocá «Conectar mi iPhone» y poné acá el código nuevo.',lugar:'No encuentro hub-datos en tu GitHub, o el permiso no lo incluye.',escribir:'El permiso no deja guardar. En GitHub, poné Contents en «Read and write».'};
 const pintaNube=()=>{const e=$('#nube');if(e)e.textContent=!nu?'':(nu.ult?L('Última vez: {0}.',hace(nu.ult))+' ':nuF?'':L('Conectando…'))+(nuF?L(nuT[nuF]):'')};
 const conectaN=(c,msg)=>{nu=c;nuF='';malas=0;nuAb=PC?2:0;if(PC)LS.s('llave',c.k);unir='';qrV=false;tokT='';nuG();document.activeElement?.blur();pintar();toast(msg||'Conectado. Uniendo tus datos…');prontoN(0)};
-const conCodigo=t=>{const c=leeCod(t);if(!c)return toast('Ese código no está completo. Copialo de nuevo.');if(!('CompressionStream'in window))return toast('Hace falta iOS 16.4 o más nuevo. Actualizá el iPhone y probá de nuevo.');conectaN(c)};
+const conCodigo=t=>{const c=leeCod(t);if(!c){Mov.sacude($('#codn'));return toast('Ese código no está completo. Copialo de nuevo.')};if(!('CompressionStream'in window))return toast('Hace falta iOS 16.4 o más nuevo. Actualizá el iPhone y probá de nuevo.');conectaN(c)};
 let probando=false;if(PC&&nu)LS.s('llave',nu.k); /* la PC recuerda su código: al reconectar, los otros equipos siguen andando */
 async function conToken(t){if(probando)return;probando=true;try{await conToken2(t)}finally{probando=false}}
 async function conToken2(t){t=t.trim();if(leeCod(t))return conCodigo(t);if(!/^(github_pat_|ghp_)\w{16,}$/.test(t))return toast('El permiso empieza con github_pat_');toast('Probando el permiso…');
@@ -326,7 +337,7 @@ async function conToken2(t){t=t.trim();if(leeCod(t))return conCodigo(t);if(!/^(g
     const f=await gh(c,'GET',`/repos/${c.due}/${LUGAR}/contents/hub.txt`);const k=LS.g('llave');Object.assign(c,{k:k||Sinc.nuevaLlave(),n:0});
     if(f.s==200&&!(k&&await Sinc.desempacar(k,f.j.content).then(()=>1,()=>0)))return pedir({titulo:'Ya hay datos guardados en GitHub',campos:[],ok:'Reemplazar por los de esta PC',al:()=>conectaN({...c,pisa:1},'Conectado. Volvé a poner el código en tus otros equipos.')});
     conectaN(c)}
-  catch(e){toast({permiso:'GitHub no reconoce ese permiso. Copialo de nuevo.',lugar:'Ese permiso no llega a hub-datos. Fijate que esté elegido.',red:'No pude entrar a GitHub. Fijate si hay internet.'}[e.message]||'GitHub no responde ahora. Probá en un rato.')}}
+  catch(e){if(e.message!='red')Mov.sacude($('#tok'));toast({permiso:'GitHub no reconoce ese permiso. Copialo de nuevo.',lugar:'Ese permiso no llega a hub-datos. Fijate que esté elegido.',red:'No pude entrar a GitHub. Fijate si hay internet.'}[e.message]||'GitHub no responde ahora. Probá en un rato.')}}
 const qrSvg=t=>{const q=qrcode(0,'L');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg class="qr" viewBox="-4 -4 ${n+8} ${n+8}" role="img" aria-label="${L('Código para el iPhone')}" shape-rendering="crispEdges"><path d="${d}"/></svg>`};
 if(nu)prontoN(500);
 document.addEventListener('visibilitychange',()=>prontoN(0));addEventListener('online',()=>prontoN(500));
@@ -566,7 +577,8 @@ Object.assign(A,{
   buscaV:()=>PC.buscaVersion(),reinicia:()=>PC.actualizar(),
   enlazar:()=>PC.enlazar(),nuevoCod:()=>pedir({titulo:'¿Cambiar el código?',campos:[],ok:'Cambiar',al:()=>PC.nuevo()}),cortar:()=>PC.cortar(),
   olvidar:()=>{con=null;llave=null;clearTimeout(tS);LS.s('con',null);pintar();toast('Desconectado. Tus datos quedan en los dos equipos.')},ahora:()=>{ultBusca=0;falla='';pronto(0);$('#con').textContent=L('Buscando la PC…')}});
-function pintar(){if(S.ajustes.idioma!=idi){ponIdioma(S.ajustes.idioma);if($('#reloj').innerHTML)reloj()}aplicaTema();const t=cual(),v=$('#v'),f=document.activeElement,id=v.contains(f)&&f.id,cl2=!id&&v.contains(f)&&f.dataset.a?{...f.dataset}:null,sel=id&&f.selectionStart!=null&&/text|search/.test(f.type)?[f.selectionStart,f.selectionEnd]:null,sc={};
+let antD=null;
+function pintar(){if(S.ajustes.idioma!=idi){ponIdioma(S.ajustes.idioma);if($('#reloj').innerHTML)reloj()}aplicaTema();const t=cual(),v=$('#v'),mf=ant?Mov.foto(v,$('#nav')):null,f=document.activeElement,id=v.contains(f)&&f.id,cl2=!id&&v.contains(f)&&f.dataset.a?{...f.dataset}:null,sel=id&&f.selectionStart!=null&&/text|search/.test(f.type)?[f.selectionStart,f.selectionEnd]:null,sc={};
   v.querySelectorAll('[data-s]').forEach(e=>sc[e.dataset.s]=e.scrollLeft);
   const an=v.querySelector('.media path+path')?.getAttribute('stroke-dashoffset');
   $('#nav').ariaLabel=L('Secciones');$('#nav').innerHTML=N.map(n=>`<a href="#${n[0]}" ${n[0]==t?'aria-current="page"':''}>${I(n[1])}${L(n[2])}</a>`).join('');document.body.classList.toggle('enC',t=='claude');const iC=$('#irC');iC.hidden=!!MO;iC.innerHTML=I('chat')+'Claude';iC.ariaLabel=L('Hablar con Claude');t=='claude'?iC.setAttribute('aria-current','page'):iC.removeAttribute('aria-current');
@@ -575,7 +587,7 @@ function pintar(){if(S.ajustes.idioma!=idi){ponIdioma(S.ajustes.idioma);if($('#r
   const r=v.querySelector('.media path+path');if(r&&an){const z=r.getAttribute('stroke-dashoffset');if(z!=an){r.setAttribute('stroke-dashoffset',an);r.getBoundingClientRect();r.setAttribute('stroke-dashoffset',z)}}
   if(id){const e=document.getElementById(id);if(e){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(...sel)}catch{}}}
   else if(cl2){const e=[...v.querySelectorAll(`[data-a="${cl2.a}"]`)].find(e=>e.dataset.id==cl2.id&&e.dataset.n==cl2.n&&e.dataset.k==cl2.k);e?.focus({preventScroll:true})}
-  if(t=='anio')rueda();if(t=='mapas'){if(ant!=t||vista.aj)ajustar();else mover();vista.aj=0}const entra=ant!=t;if(ant=='yo'&&t!='yo'){nuAb=0;qrV=false}if(ant&&entra)scrollTo(0,0);ant=t;mic();pintaCon();pintaNube();for(const i of['#tok','#codn'])if($(i))$(i).value=tokT;if(t=='claude')finC(entra)}
+  if(t=='anio')rueda();if(t=='mapas'){if(ant!=t||vista.aj)ajustar();else mover();vista.aj=0}const entra=ant!=t,ord=N.map(n=>n[0]),diaV=t=='hoy'&&D!=antD;if(mf)Mov.sigue(v,$('#nav'),mf,entra?'seccion':diaV?'dia':'',entra?Math.sign(ord.indexOf(t)-ord.indexOf(ant))||1:D<antD?-1:1);antD=D;if(ant=='yo'&&t!='yo'){nuAb=0;qrV=false}if(ant&&entra)scrollTo(0,0);ant=t;mic();pintaCon();pintaNube();for(const i of['#tok','#codn'])if($(i))$(i).value=tokT;if(t=='claude')finC(entra)}
 
 /* ---------- rueda ---------- */
 const pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/4;return[v*11.5*Math.cos(a),v*11.5*Math.sin(a)]};
@@ -720,7 +732,7 @@ Object.assign(A,{
   guardaA(){const y=wr.y,g=guardado(y),q={id:y,f:Date.now(),r:JSON.stringify(datosAnio(y))};g?Object.assign(g,q):S.anios.push(q);guardar();otraW()},
   sacaA(){saca(S.anios,wr.y);guardar();otraW()},anioV:e=>{anV=e.y;pintar()}});
 const otraW=()=>{const r=datosAnio(wr.y);if(!r.dias)return $('#wrap').close();wr.l=laminas(r);wr.i=wr.l.length-1;pintaW()};
-$('#wrap').addEventListener('close',()=>{wr=null;$('#wrap').innerHTML='';pintar()});
+$('#wrap').addEventListener('close',()=>{wr=null;setTimeout(()=>{if(!wr)$('#wrap').innerHTML=''},Mov.quieto()?0:160);pintar()});
 $('#wrap').addEventListener('click',e=>{if(!wr||e.target.closest('button,a'))return;irW(wr.i+(e.clientX<innerWidth*.3?-1:1))});
 document.addEventListener('keydown',e=>{if(wr&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();irW(wr.i+(e.key=='ArrowLeft'?-1:1))}});
 
