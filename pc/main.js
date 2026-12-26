@@ -132,7 +132,7 @@ const anotaAv=()=>{for(const k in av.dicho)if((AV.parte(k)?.d||'')<AV.mas(AV.iso
 escondida=av.queda&&process.argv.includes('--oculto');
 const responde=(k,que)=>{const v=vivos.get(k);if(que=='luego'){av.dicho[k]=Date.now()+AV.LUEGO;anotaAv()}else if(que=='hecho'){const p=AV.parte(k),r=p&&recs.find(x=>x.id==p.id);if(r)AV.pone(r,p.d,p.i,Date.now());if(win&&!win.isDestroyed())win.webContents.send('aviso',{k,ts:Date.now()})}if(que=='ver'){av.dicho[k]=Date.now()+AV.FIJO;anotaAv();vivos.delete(k);v?.close();muestra()} /* abrirlo no es contestar: vuelve a los 5 minutos */ else{vivos.delete(k);v?.close()}};
 function suena(r,q){if(!Notification.isSupported())return;const k=q.k;av.dicho[k]=r.fijo?Date.now()+AV.FIJO:9e15;anotaAv();
-  const n=new Notification({id:k,title:r.t,body:q.h+'  '+AV.cuerpo(r,q,asp.idi),timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.boton(r,asp.idi)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
+  const n=new Notification({id:k,title:r.t,body:AV.cuerpo(r,q,asp.idi),timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.boton(r,asp.idi)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
   n.on('action',(e,i)=>responde(k,(e?.actionIndex??i)==0?'hecho':'luego'));n.on('click',()=>responde(k,'ver'));n.on('failed',(_,e)=>{console.error('aviso:',e);win?.flashFrame(true)});
   n.on('close',()=>{const v=vivos.get(k);if(v==n&&r.fijo){vivos.delete(k);av.dicho[k]=Date.now()+AV.FIJO;anotaAv()}}); /* los que no se quitan vuelven a los 5 minutos */
   vivos.get(k)?.close();vivos.set(k,n);n.show()}

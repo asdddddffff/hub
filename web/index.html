@@ -459,7 +459,9 @@ const A={
   guardaD(){const t=(borr.cabeza||'').trim();if(!t)return $('#cabeza').focus();avisaV('');oye?.fin();delete borr.cabeza;LS.s('borr',borr);hacer(()=>anotaDicho(t),()=>L('Guardado en Ideas'))},
   edi:e=>{const x=de(S.dicho,e.id);pedir({titulo:'Cambiar idea',campos:[{k:'t',l:'Texto',v:x.t,req:1}],al:o=>hacer(()=>x.t=o.t,'Idea actualizada'),borra:()=>A.dix({id:x.id})})},
   dix:e=>hacer(()=>saca(S.dicho,e.id),'Borrado'),dip:e=>hacer(()=>sumar(de(S.dicho,e.id).t),fue),
-  nrec:()=>editarRec(),erec:e=>editarRec(de(S.recs,e.id)),toma:e=>hacer(()=>{const r=de(S.recs,e.id);Avisos.pone(r,D,+e.n,Avisos.hecha(r,D,+e.n)?-Date.now():Date.now())}),
+  nrec:()=>editarRec(),erec:e=>editarRec(de(S.recs,e.id)),toma:e=>{const r=de(S.recs,e.id),n=+e.n,q=Avisos.tomas(r,D)[n],si=!q.ok,falta=Date.now()-q.x;hacer(()=>{Avisos.pone(r,D,n,si?Date.now():-Date.now())});
+    /* los avisos ya puestos en el iPhone solo los puede sacar Scriptable: si esta toma está insistiendo, se lo dice en el mismo toque */
+    if(si&&IOS&&nu?.cel&&r.cel&&r.act&&falta>=0&&falta<12*36e5){prontoN(0);const va=()=>irA('scriptable:///run/Hub?k='+encodeURIComponent(q.k)+'&que=hecho');if(r.fijo)va();else aviso(L('Marcado. Sacá también el aviso del iPhone'),L('Sacarlo'),va)}},
   actR:e=>{const r=de(S.recs,e.id);hacer(()=>{r.act=!r.act;r.f=Date.now()},r.act?'Recordatorio en pausa':'Recordatorio activo');if(r.cel)ofreceCel()},
   bRec(e){const r=de(S.recs,e.id);if(!r)return;pedir({titulo:'¿Borrar este recordatorio?',campos:[],nota:L('«{0}» deja de avisarte y se borra lo que marcaste.',E(r.t)),ok:'Sí, borrar',al(){if(!de(S.recs,r.id))return;hacer(()=>saca(S.recs,r.id),'Recordatorio borrado');if(r.cel&&nu?.cel)ofreceCel(8300,'Falta sacarlo de los avisos del iPhone',()=>!de(S.recs,r.id))}})}, /* primero deja deshacer */
   uneR(){location.hash='yo'},pasR(){if(!IOS)return pedir({titulo:'Avisos en el iPhone',campos:[],nota:'En el iPhone abrí Hub, tocá Yo, Opciones y Widget. Son los mismos pasos que para el widget y se hacen una sola vez.',ok:'Entendido',al(){}});nuAb=1;if(!widV)A.widV();location.hash='yo';setTimeout(()=>$('#pasW')?.scrollIntoView({block:'start'}),60)},
@@ -556,6 +558,7 @@ function editarRec(x){const n=!x,r=x||Avisos.sano({t:'',veces:3,cada:480,desde:'
     hacer(()=>{const cambio=n||['veces','cada','desde'].some(k=>r[k]!=q[k]);if(n)S.recs.push(Avisos.sano({id:uid(),...q,crea:hoy(),f:Date.now(),hecho:{}}));else{if(cambio){r.f=Date.now();if(r.hecho[hoy()])r.hecho={...r.hecho,[hoy()]:{}}}Object.assign(r,q)}},n?'Recordatorio creado':'Recordatorio actualizado');if(q.cel)ofreceCel()};
   if(!n){$('#rpau').onclick=()=>{d.close();A.actR({id:r.id})};$('#rbor').onclick=()=>{d.close();A.bRec({id:r.id})}}d.showModal();if(n)f.t.focus();else $('#frec h2').focus()}
 /* el iPhone lee lo que está en GitHub: primero se sube y después se abre Scriptable */
+const irA=u=>(window.__ir||(x=>location.href=x))(u);
 const ofreceCel=(ms=3600,t='Falta pasarlo a los avisos del iPhone',vale=()=>1)=>{if(!IOS||!nu)return;prontoN(0);setTimeout(()=>{if(vale()&&!document.querySelector('dialog[open]'))aviso(L(t),L(nu.cel?'Pasarlo':'Cómo se activa'),()=>nu.cel?A.celR():A.pasR())},ms)};
 /* lo que se marcó desde un aviso del iPhone llega en un archivo aparte */
 const marca=l=>{let c=0;for(const[k,ts]of l){const p=Avisos.parte(k),r=p&&de(S.recs,p.id);if(r&&Number.isFinite(ts)&&Avisos.pone(r,p.d,p.i,ts))c++}if(c){guardar();if(libre())pintar()}return c};

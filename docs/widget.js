@@ -3,9 +3,9 @@
 // También pone los recordatorios como avisos del iPhone. Lo que marcás desde un aviso se guarda cifrado en un archivo aparte, sin tocar tus datos.
 const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas';
 const TX = {
-  es: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código es viejo. Copiá el de Hub otra vez.', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
-  en: { cual: '{0} · {1} of {2}', marcado: 'Marked · {1} of {2}', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code is old. Copy the one in Hub again.', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
-  pt: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Desfazer', prox: 'Próximo: {0} {1}', man: 'Amanhã: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código é antigo. Copie o do Hub de novo.', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
+  es: { cual: '{0} · van {1} de {2}', marcado: 'Marcado · van {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código es viejo. Copiá el de Hub otra vez.', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
+  en: { cual: '{0} · {1} of {2} done', marcado: 'Marked · {1} of {2} done', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code is old. Copy the one in Hub again.', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
+  pt: { cual: '{0} · {1} de {2} feitos', marcado: 'Marcado · {1} de {2} feitos', quita: 'Desfazer', prox: 'Próximo: {0} {1}', man: 'Amanhã: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código é antigo. Copie o do Hub de novo.', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
 };
 const delEquipo = () => { const l = String(Device.language()).slice(0, 2); return TX[l] ? l : 'en'; };
 let idi = delEquipo();
@@ -66,8 +66,9 @@ function infla(d) {
 const parte = c => { const m = String(c).trim().match(/H1\.([\w-]{43})\.([A-Za-z0-9-]{1,39})\.(\w{20,255})$/); return m && { k: m[1], due: m[2], tok: m[3] }; };
 const dos = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
 const llaveDe = c => Data.fromBase64String(c.k.replace(/-/g, '+').replace(/_/g, '/') + '=').getBytes();
+let espera = 12;
 async function pedido(c, archivo, cuerpo) {
-  const r = new Request(`https://api.github.com/repos/${c.due}/hub-datos/contents/${archivo}`); r.timeoutInterval = 12;
+  const r = new Request(`https://api.github.com/repos/${c.due}/hub-datos/contents/${archivo}`); r.timeoutInterval = espera;
   r.headers = { Authorization: 'Bearer ' + c.tok, Accept: archivo == 'hub.txt' ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'User-Agent': 'Hub', 'Cache-Control': 'no-cache' };
   if (cuerpo) { r.method = 'PUT'; r.headers = { ...r.headers, 'Content-Type': 'application/json' }; r.body = JSON.stringify(cuerpo); }
   let t; try { t = await r.loadString(); } catch (e) { throw Error('red'); }
@@ -86,7 +87,8 @@ const junta = (a, b) => { const o = { ...a }, tope = AV.mas(AV.iso(new Date()), 
 const conMarcas = S => { const l = (S.recs || []).map(AV.sano), m = leeM().m; for (const k in m) { const p = AV.parte(k), r = p && l.find(x => x.id == p.id); if (r) AV.pone(r, p.d, p.i, m[k]); } return l; };
 const enlace = (k, que) => { let u; try { u = URLScheme.forRunningScript().split('?')[0]; } catch (e) { u = 'scriptable:///run/' + encodeURIComponent(Script.name()); } return `${u}?k=${encodeURIComponent(k)}&que=${que}`; };
 /* deja puestos los avisos que tocan y saca los que ya no; devuelve cuántos quedaron */
-async function pone(S) {
+async function pone(S, vez = 0) {
+  const marcas0 = JSON.stringify(leeM().m);
   const SOLOF = 'hub-solo-fechas', recs = conMarcas(S), ya = new Date(), s = AV.programa(recs, ya, idi, !(Keychain.contains(SOLOF) && Keychain.get(SOLOF) == HUB_W)), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.rep ? 'R' + a.rep : a.en, a.bot].join('|');
   const hecha = k0 => { const p = AV.parte(AV.resuelve(k0, recs, ya)), r = p && recs.find(x => x.id == p.id); return !r || !r.act || !r.cel || AV.hecha(r, p.d, p.i); }, saca = [];
   for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (/\|(luego|queda\w*)$/.test(n.identifier)) { if (hecha(u.k)) saca.push(n.identifier); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
@@ -95,6 +97,8 @@ async function pone(S) {
   for (const a of quiero.values()) await avisa(a, firma(a));
   /* control: si el iPhone entendió otro día u otra hora en los que se repiten, vuelve a ponerlos uno por uno, con fecha */
   if ([...quiero.values()].some(a => a.rep)) { const en = new Map(s.filter(a => a.rep).map(a => [a.id, a.en])); if ((await Notification.allPending()).some(n => en.has(n.identifier) && n.nextTriggerDate && en.get(n.identifier) > Date.now() + 6e4 && Math.abs(n.nextTriggerDate - en.get(n.identifier)) > 12e4)) { Keychain.set(SOLOF, HUB_W); return pone(S); } }
+  /* si mientras tanto se contestó algo (el widget y el botón pueden andar a la vez), lo acomoda de nuevo */
+  if (vez < 3 && JSON.stringify(leeM().m) != marcas0) return pone(S, vez + 1);
   return s.length;
 }
 async function avisa(a, s) {
@@ -124,18 +128,23 @@ async function responde(S, k, que) {
   const p = AV.parte(k), r = p && (S.recs || []).map(AV.sano).find(x => x.id == p.id); if (!r) return false;
   const suyos = (l, de) => l.filter(n => n.identifier.startsWith('hub|') && de((n.userInfo || {}).k) == k).map(n => n.identifier), pend = async () => suyos(await Notification.allPending(), x => x), entr = async () => suyos(await Notification.allDelivered(), x => AV.resuelve(x, rs)), esQ = x => /\|queda\w*$/.test(x);
   if (que == 'ver') { const c = conMarcas(S).find(x => x.id == p.id); if (c.act && !AV.hecha(c, p.d, p.i)) { const e = await entr(), v = (await pend()).filter(esQ); if (e.length) await Notification.removeDelivered(e); if (v.length) await Notification.removePending(v); await queda(c, k, p); }
-    const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(c, { d: p.d, i: p.i }, idi) + (AV.hecha(c, p.d, p.i) ? '' : '\n\n' + AV.tx(idi, 'vuelve')); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
+    /* ya está repuesto; ahora mira si se marcó en Hub o en la PC, y si fue así lo apaga sin preguntar */
+    if (!AV.hecha(c, p.d, p.i)) { try { espera = 4; const x = ((await baja(parte(Keychain.get(LLAVE)))).recs || []).map(AV.sano).find(x => x.id == p.id); if (x && AV.hecha(x, p.d, p.i)) que = 'hecho'; } catch (e) {} espera = 12; } }
+  if (que == 'ver') { const c = conMarcas(S).find(x => x.id == p.id);
+    const a = new Alert(); a.title = r.t; a.message = AV.cuerpo(c, { d: p.d, i: p.i }, idi) + (AV.hecha(c, p.d, p.i) ? '' : '\n\n' + AV.tx(idi, 'vuelve')); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
   if (!que) return true;
+  /* primero anota: si el widget se está refrescando justo ahora, ya no lo vuelve a poner */
+  if (que == 'hecho') { const g = leeM(); g.m = junta(g.m, { [k]: Date.now() }); g.falta = 1; guardaM(g); }
   const pen = (await pend()).filter(x => que == 'hecho' || esQ(x)), ent = await entr();
   if (pen.length) await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
   if (que == 'quita' && Date.now() - (leeM().m[k] || 0) < 2000) return true; /* fue un doble toque */
-  if (que == 'hecho' || que == 'quita') { const g = leeM(); g.m = junta(g.m, { [k]: que == 'quita' ? -Date.now() : Date.now() }); g.falta = 1; guardaM(g); }
-  else await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.boton(r, idi), en: Date.now() + AV.LUEGO }, 'luego');
+  if (que == 'quita') { const g = leeM(); g.m = junta(g.m, { [k]: -Date.now() }); g.falta = 1; guardaM(g); }
+  else if (que == 'luego') await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.boton(r, idi), en: Date.now() + AV.LUEGO }, 'luego');
   return true;
 }
 /* qué muestra el widget: lo que falta marcar, lo recién marcado (por si fue sin querer) y lo que viene en media hora */
 function dosis(S, ya = new Date()) {
-  const recs = conMarcas(S).filter(r => r.act), m = leeM().m, pon = (r, q, que) => ({ k: q.k, man: q.d > AV.iso(ya), x: +q.x, t: r.t, h: q.h, n: q.i + 1, de: r.veces, bot: que == 'quita' ? t('quita') : AV.boton(r, idi), que }), orden = l => l.sort((a, b) => a.x - b.x);
+  const recs = conMarcas(S).filter(r => r.act), m = leeM().m, pon = (r, q, que) => ({ k: q.k, man: q.d > AV.iso(ya), x: +q.x, t: r.t, h: q.h, n: AV.llevas(r, q.d), de: r.veces, bot: que == 'quita' ? t('quita') : AV.boton(r, idi), que }), orden = l => l.sort((a, b) => a.x - b.x);
   const toca = orden(recs.map(r => ({ r, q: AV.vigente({ ...r, fijo: true }, ya) })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho'))); /* acá espera hasta 12 horas, aunque el aviso ya no suene */
   const recien = Object.keys(m).filter(k => m[k] > 0 && ya - m[k] < 15 * 6e4).sort((a, b) => m[b] - m[a]).map(k => { const p = AV.parte(k), r = recs.find(x => x.id == p.id), q = r && AV.tomas(r, p.d)[p.i]; return q && q.ok && pon(r, q, 'quita'); }).filter(Boolean);
   const otras = orden(recs.filter(r => r.fijo).flatMap(r => AV.pendientes(r, ya).map(q => pon(r, q, 'hecho')))).filter(o => !toca.some(x => x.k == o.k)); /* las de antes que quedaron sin contestar, después de lo recién marcado para no confundirse */
@@ -166,7 +175,7 @@ const num = n => String(n).replace('.', idi == 'en' ? '.' : ',');
 /* de los colores del tema, el que mejor se lee sobre el botón */
 const luz = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }, contra = (a, b) => (Math.max(luz(a), luz(b)) + .05) / (Math.min(luz(a), luz(b)) + .05), sobre = co => new Color(contra(co[0], co[2]) >= contra(co[1], co[2]) ? co[0] : co[1]);
 function arma(r, fam, S, error) {
-  const w = new ListWidget(), rec = r ? dosis(S) : { filas: [] }; w.refreshAfterDate = new Date(Math.min(Date.now() + 15 * 60e3, rec.viene ? Math.max(rec.viene.x, Date.now() + 6e4) : Infinity));
+  const w = new ListWidget(), rec = r ? dosis(S) : { filas: [] }; w.refreshAfterDate = new Date(Math.min(Date.now() + 15 * 60e3, rec.viene ? Math.max(rec.viene.x, Date.now() + 6e4) : Infinity, rec.filas.some(o => o.que == 'hecho' && o.x <= Date.now()) ? Date.now() + 5 * 6e4 : Infinity));
   const chico = String(fam || '').startsWith('accessory'), linea = (p, s, f, n = 1) => { const x = p.addText(s); x.font = f; x.lineLimit = n; x.minimumScaleFactor = .8; return x; };
   if (!r) { linea(w, chico ? 'Hub' : 'Hub', Font.boldSystemFont(chico ? 13 : 20)); linea(w, error || t('falta'), Font.systemFont(chico ? 11 : 14), 3); return w; }
   const que = String(args.widgetParameter || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -232,6 +241,7 @@ async function principal() {
     try { usa(await baja(parte(c))); Keychain.set(LLAVE, c); try { Keychain.set(GUARDADO, JSON.stringify(poda(S))); } catch (e) {} if (nuevo) { const a = new Alert(); a.title = t('bien'); a.message = t('bienm'); a.addAction('OK'); await a.presentAlert(); } break; }
     catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'red' || enWidget()) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
   }
+  if (S && q.k && !enWidget()) try { if (await responde(S, q.k, q.que)) q.k = ''; } catch (e) {} /* recién creado: no estaba en lo guardado */
   if (S) { let n = -1; try { n = await pone(S); } catch (e) {} if (!error) try { await actualiza(); } catch (e) {} if (n >= 0 && c && !error) try { await manda(parte(c), n); } catch (e) {} }
   const w = arma(S && resumen(S), config.widgetFamily || 'large', S, error && t(error));
   if (puesta != HUB_W) w.refreshAfterDate = new Date(Date.now() + 6e4); /* recién cambiado: que se redibuje pronto con el nuevo */

@@ -6,9 +6,9 @@
   const fe = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, mas = (s, n) => { const d = fe(s); d.setDate(d.getDate() + n); return iso(d); };
   const FIJO = 5 * 6e4, LUEGO = 10 * 6e4, H = 36e5;
   const TX = {
-    es: { tome: 'Ya lo tomé', hice: 'Ya lo hice', cumplo: 'Lo estoy cumpliendo', luego: 'En 10 minutos', una: 'Es la única de hoy.', de: '{0} de {1}.', lleva: 'Hoy ya marcaste {0}.', sigue: 'Hub sigue abierto acá para avisarte.', abrir: 'Abrir Hub', salir: 'Salir', fin: 'Se terminan los avisos', finT: 'Tocá acá para que Hub ponga los de los próximos días.', cerrar: 'Cerrar', vuelve: 'Hasta que contestes, el aviso vuelve a aparecer.' },
-    en: { tome: 'I took it', hice: 'Done', cumplo: "I'm on it", luego: 'In 10 minutes', una: 'The only one today.', de: '{0} of {1}.', lleva: "You've marked {0} today.", sigue: 'Hub stays open here to remind you.', abrir: 'Open Hub', salir: 'Quit', fin: 'Reminders are running out', finT: 'Tap here so Hub can set the ones for the next days.', cerrar: 'Close', vuelve: 'The alert comes back until you answer.' },
-    pt: { tome: 'Já tomei', hice: 'Já fiz', cumplo: 'Estou cumprindo', luego: 'Em 10 minutos', una: 'É o único de hoje.', de: '{0} de {1}.', lleva: 'Hoje você já marcou {0}.', sigue: 'O Hub continua aberto aqui para avisar você.', abrir: 'Abrir o Hub', salir: 'Sair', fin: 'Os avisos estão acabando', finT: 'Toque aqui para o Hub colocar os dos próximos dias.', cerrar: 'Fechar', vuelve: 'O aviso volta a aparecer até você responder.' },
+    es: { tome: 'Ya lo tomé', hice: 'Ya lo hice', cumplo: 'Lo estoy cumpliendo', luego: 'En 10 minutos', una: 'Es la única de hoy.', lleva: 'Llevás {0} de {1}.', sin: 'Sigue sin marcar.', sigue: 'Hub sigue abierto acá para avisarte.', abrir: 'Abrir Hub', salir: 'Salir', fin: 'Se terminan los avisos', finT: 'Tocá acá para que Hub ponga los de los próximos días.', cerrar: 'Cerrar', vuelve: 'Hasta que contestes, el aviso vuelve a aparecer.' },
+    en: { tome: 'I took it', hice: 'Done', cumplo: "I'm on it", luego: 'In 10 minutes', una: 'The only one today.', lleva: '{0} of {1} done.', sin: 'Still not marked.', sigue: 'Hub stays open here to remind you.', abrir: 'Open Hub', salir: 'Quit', fin: 'Reminders are running out', finT: 'Tap here so Hub can set the ones for the next days.', cerrar: 'Close', vuelve: 'The alert comes back until you answer.' },
+    pt: { tome: 'Já tomei', hice: 'Já fiz', cumplo: 'Estou cumprindo', luego: 'Em 10 minutos', una: 'É o único de hoje.', lleva: 'Você já fez {0} de {1}.', sin: 'Ainda não foi marcado.', sigue: 'O Hub continua aberto aqui para avisar você.', abrir: 'Abrir o Hub', salir: 'Sair', fin: 'Os avisos estão acabando', finT: 'Toque aqui para o Hub colocar os dos próximos dias.', cerrar: 'Fechar', vuelve: 'O aviso volta a aparecer até você responder.' },
   };
   const tx = (idi, k, ...v) => (TX[idi] || TX.es)[k].replace(/\{(\d)\}/g, (_, i) => v[i]);
   const boton = (r, idi) => r.botT || tx(idi, r.bot);
@@ -38,7 +38,8 @@
   /* todas las que sonaron y siguen sin contestar: cada una se contesta por separado */
   const pendientes = (r, ya = new Date()) => { const h = iso(ya); return [mas(h, -1), h].filter(d => toca(r, d)).flatMap(d => tomas(r, d)).filter(q => q.x <= ya && +q.x >= r.f && !q.ok && ya - q.x < 12 * H); };
   const proximas = (r, ya = new Date(), dias = 14) => { const l = []; for (let n = -1, h = iso(ya); n < dias; n++) { const d = mas(h, n); if (toca(r, d)) l.push(...tomas(r, d).filter(q => q.x > ya && !q.ok)); } return l; };
-  const cuerpo = (r, q, idi) => { const n = llevas(r, q.d); return (r.veces == 1 ? tx(idi, 'una') : tx(idi, 'de', q.i + 1, r.veces)) + (n ? ' ' + tx(idi, 'lleva', n) : ''); };
+  /* la hora dice cuál es; el número dice cuántas van hechas, no cuál es */
+  const cuerpo = (r, q, idi) => tomas(r, q.d)[q.i].h + ' · ' + (r.veces == 1 ? tx(idi, 'una') : tx(idi, 'lleva', llevas(r, q.d), r.veces));
   /* un aviso que se repite no sabe de qué día es: vale por la última vez que sonó */
   const resuelve = (k, recs, ya = new Date()) => {
     const m = /^(.+)\|\*\|(\d+)$/.exec(k || ''), r = m && recs.find(x => x.id == m[1]); if (!m) return k; if (!r || +m[2] >= r.veces) return '';
@@ -53,7 +54,7 @@
   const INSISTE = [5, 10, 15, 20, 30, 45, 60], TOPE = 58, REPITE = 34;
   function programa(recs, ya = new Date(), idi = 'es', repite = true) {
     const l = recs.filter(r => r.act && r.cel), fijos = l.some(r => r.fijo), s = [], cuesta = r => r.veces * (r.dias ? r.dias.length : 1), van = new Set(), orden = (a, b) => a.q.x - b.q.x;
-    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi), en: +x, bot: boton(r, idi) });
+    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi) + (n ? ' ' + tx(idi, 'sin') : ''), en: +x, bot: boton(r, idi) });
     let lugar = REPITE; if (repite) for (const r of [...l].sort((a, b) => cuesta(a) - cuesta(b))) if (cuesta(r) <= lugar) { lugar -= cuesta(r); van.add(r); }
     const sueltas = [], cadenas = [];
     for (const r of l) {
