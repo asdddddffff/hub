@@ -89,7 +89,7 @@ const enlace = (k, que) => { let u; try { u = URLScheme.forRunningScript().split
 async function pone(S) {
   const SOLOF = 'hub-solo-fechas', recs = conMarcas(S), ya = new Date(), s = AV.programa(recs, ya, idi, !(Keychain.contains(SOLOF) && Keychain.get(SOLOF) == HUB_W)), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.rep ? 'R' + a.rep : a.en, a.bot].join('|');
   const hecha = k0 => { const p = AV.parte(AV.resuelve(k0, recs, ya)), r = p && recs.find(x => x.id == p.id); return !r || !r.act || !r.cel || AV.hecha(r, p.d, p.i); }, saca = [];
-  for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (n.identifier.endsWith('|luego')) { if (hecha(u.k)) saca.push(n.identifier); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
+  for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (/\|(luego|queda\w*)$/.test(n.identifier)) { if (hecha(u.k)) saca.push(n.identifier); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
   if (saca.length) await Notification.removePending(saca);
   const viejas = (await Notification.allDelivered()).filter(n => n.identifier.startsWith('hub|') && n.identifier != 'hub|fin' && hecha((n.userInfo || {}).k)).map(n => n.identifier); if (viejas.length) await Notification.removeDelivered(viejas);
   for (const a of quiero.values()) await avisa(a, firma(a));
@@ -98,8 +98,8 @@ async function pone(S) {
   return s.length;
 }
 async function avisa(a, s) {
-  const n = new Notification(); n.identifier = a.id; n.title = a.t; n.body = a.x; n.sound = 'default'; n.threadIdentifier = 'hub|' + a.r; n.userInfo = { k: a.k, s }; n.openURL = enlace(a.k, 'ver');
-  if (a.k) { n.addAction(a.bot, enlace(a.k, 'hecho')); n.addAction(AV.tx(idi, 'luego'), enlace(a.k, 'luego')); } if (!a.rep) n.setTriggerDate(new Date(a.en)); else if (a.rep[0]) n.setWeeklyTrigger(a.rep[0], a.rep[1], a.rep[2], true); else n.setDailyTrigger(a.rep[1], a.rep[2], true); await n.schedule();
+  const n = new Notification(); n.identifier = a.id; n.title = a.t; n.body = a.x; n.sound = a.callado ? null : 'default'; n.threadIdentifier = 'hub|' + a.r; n.userInfo = { k: a.k, s }; n.openURL = enlace(a.k, 'ver');
+  if (a.k) { n.addAction(a.bot, enlace(a.k, 'hecho')); n.addAction(AV.tx(idi, 'luego'), enlace(a.k, 'luego')); } if (!a.rep) { if (a.en) n.setTriggerDate(new Date(a.en)); /* sin fecha sale ya */ } else if (a.rep[0]) n.setWeeklyTrigger(a.rep[0], a.rep[1], a.rep[2], true); else n.setDailyTrigger(a.rep[1], a.rep[2], true); await n.schedule();
 }
 /* manda a GitHub lo marcado y cuántos avisos hay puestos, para que Hub lo muestre */
 async function manda(c, cuantos) {
@@ -113,13 +113,21 @@ async function manda(c, cuantos) {
   }
 }
 /* se tocó un aviso o uno de sus botones */
+/* iOS borra un aviso apenas se abre. Antes de preguntar lo vuelve a poner, así sigue ahí aunque se salga sin contestar:
+   uno ya mismo, sin sonido, y otro con el mismo nombre al minuto, que lo reemplaza (por si el primero no quedó en la lista) */
+async function queda(r, k, p) {
+  const a = { id: `hub|${k}|queda${Date.now().toString(36)}`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.boton(r, idi) };
+  await avisa({ ...a, callado: 1 }, 'queda'); await avisa({ ...a, callado: !r.fijo, en: Math.ceil((Date.now() + 45e3) / 6e4) * 6e4 }, 'queda');
+}
 async function responde(S, k, que) {
   const rs = (S.recs || []).map(AV.sano); k = AV.resuelve(k, rs);
   const p = AV.parte(k), r = p && (S.recs || []).map(AV.sano).find(x => x.id == p.id); if (!r) return false;
-  if (que == 'ver') { const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(conMarcas(S).find(x => x.id == p.id), { d: p.d, i: p.i }, idi); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
+  const suyos = (l, de) => l.filter(n => n.identifier.startsWith('hub|') && de((n.userInfo || {}).k) == k).map(n => n.identifier), pend = async () => suyos(await Notification.allPending(), x => x), entr = async () => suyos(await Notification.allDelivered(), x => AV.resuelve(x, rs)), esQ = x => /\|queda\w*$/.test(x);
+  if (que == 'ver') { const c = conMarcas(S).find(x => x.id == p.id); if (c.act && !AV.hecha(c, p.d, p.i)) { const e = await entr(), v = (await pend()).filter(esQ); if (e.length) await Notification.removeDelivered(e); if (v.length) await Notification.removePending(v); await queda(c, k, p); }
+    const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(c, { d: p.d, i: p.i }, idi) + (AV.hecha(c, p.d, p.i) ? '' : '\n\n' + AV.tx(idi, 'vuelve')); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
   if (!que) return true;
-  const suyos = (l, de) => l.filter(n => n.identifier.startsWith('hub|') && de((n.userInfo || {}).k) == k).map(n => n.identifier), pen = suyos(await Notification.allPending(), x => x), ent = suyos(await Notification.allDelivered(), x => AV.resuelve(x, rs));
-  if (pen.length && que == 'hecho') await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
+  const pen = (await pend()).filter(x => que == 'hecho' || esQ(x)), ent = await entr();
+  if (pen.length) await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
   if (que == 'quita' && Date.now() - (leeM().m[k] || 0) < 2000) return true; /* fue un doble toque */
   if (que == 'hecho' || que == 'quita') { const g = leeM(); g.m = junta(g.m, { [k]: que == 'quita' ? -Date.now() : Date.now() }); g.falta = 1; guardaM(g); }
   else await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.boton(r, idi), en: Date.now() + AV.LUEGO }, 'luego');
@@ -130,8 +138,9 @@ function dosis(S, ya = new Date()) {
   const recs = conMarcas(S).filter(r => r.act), m = leeM().m, pon = (r, q, que) => ({ k: q.k, man: q.d > AV.iso(ya), x: +q.x, t: r.t, h: q.h, n: q.i + 1, de: r.veces, bot: que == 'quita' ? t('quita') : AV.boton(r, idi), que }), orden = l => l.sort((a, b) => a.x - b.x);
   const toca = orden(recs.map(r => ({ r, q: AV.vigente({ ...r, fijo: true }, ya) })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho'))); /* acá espera hasta 12 horas, aunque el aviso ya no suene */
   const recien = Object.keys(m).filter(k => m[k] > 0 && ya - m[k] < 15 * 6e4).sort((a, b) => m[b] - m[a]).map(k => { const p = AV.parte(k), r = recs.find(x => x.id == p.id), q = r && AV.tomas(r, p.d)[p.i]; return q && q.ok && pon(r, q, 'quita'); }).filter(Boolean);
+  const otras = orden(recs.filter(r => r.fijo).flatMap(r => AV.pendientes(r, ya).map(q => pon(r, q, 'hecho')))).filter(o => !toca.some(x => x.k == o.k)); /* las de antes que quedaron sin contestar, después de lo recién marcado para no confundirse */
   const viene = orden(recs.map(r => ({ r, q: AV.proximas(r, ya, 2)[0] })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho')));
-  return { filas: [...toca, ...recien, ...viene.filter(o => o.x - ya < 30 * 6e4)], viene: viene[0] };
+  return { filas: [...toca, ...recien, ...otras, ...viene.filter(o => o.x - ya < 30 * 6e4)], viene: viene[0] };
 }
 function resumen(S, d = new Date()) {
   const h = iso(d), x = S.dias[h] || {}, a = S.ajustes, w = d.getDay(), cl = n => Math.max(0, Math.min(1, n)), u = [];
