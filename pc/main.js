@@ -1,13 +1,14 @@
-const {app,BrowserWindow,ipcMain,protocol,net,Menu,nativeTheme,session,screen,shell,safeStorage,dialog}=require('electron');
+const {app,BrowserWindow,ipcMain,protocol,net,Menu,nativeTheme,session,screen,shell,safeStorage,dialog,Notification,Tray,nativeImage}=require('electron');
 const fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),https=require('https'),{execFile}=require('child_process'),{pathToFileURL}=require('url');
 const DEV=fs.existsSync(path.join(__dirname,'web'))?__dirname:path.join(__dirname,'..'),WEB=path.join(DEV,'web');
 require(path.join(WEB,'version.js'));const V=globalThis.Version,HUB=globalThis.HUB;
 require('./sinc.js');const S=globalThis.Sinc;
-let win=null;
+let win=null,escondida=false,maxi=false;
 if(!app.requestSingleInstanceLock())app.quit();
-app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
+const muestra=()=>{if(!win)return abrir();if(win.isMinimized())win.restore();win.show();if(maxi)win.maximize();maxi=escondida=false;win.focus()};
+app.on('second-instance',(_,a)=>{if(win&&!a.includes('--oculto'))muestra()});
 app.commandLine.appendSwitch('no-proxy-server');app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.commandLine.appendSwitch('disable-component-update');app.commandLine.appendSwitch('disable-background-networking');app.commandLine.appendSwitch('disable-features','OptimizationHints,MediaRouter');
-const IDW='com.hub.planificador';app.setAppUserModelId(IDW);
+const IDW='com.hub.planificador';app.setAppUserModelId(IDW);const CLSID='{7C1E5B0A-3D42-4F6B-9A57-2E8D41C60B93}';if(process.platform=='win32')try{app.setToastActivatorCLSID(CLSID)}catch(e){console.error(e)}
 protocol.registerSchemesAsPrivileged([{scheme:'hub',privileges:{standard:true,secure:true}}]);
 
 /* ---- archivos: escritura completa o nada, y una copia por día (últimas 14) ---- */
@@ -50,7 +51,7 @@ const API=process.env.HUB_API||'https://api.github.com',SITIO=process.env.HUB_SI
 const pide=(url,{m='GET',cab={},cuerpo,tope=3e7,ms=20000}={})=>new Promise((ok,mal)=>{
   const q=(url.startsWith('https:')?https:http).request(url,{method:m,headers:{'User-Agent':'Hub',...cab}},r=>{const p=[];let l=0;r.on('data',c=>{l+=c.length;if(l>tope)return q.destroy(Error('grande'));p.push(c)});r.on('end',()=>{clearTimeout(t);ok({s:r.statusCode,h:r.headers,b:Buffer.concat(p)})});r.on('error',mal)});
   const t=setTimeout(()=>q.destroy(Error('tarde')),ms);q.on('error',e=>{clearTimeout(t);mal(e)});q.end(cuerpo)});
-ipcMain.handle('github',async(e,o)=>{if(!mia(e)||!/^(GET|PUT)$/.test(o?.m)||!/^\/(user|repos\/[\w.-]+\/hub-datos(\/contents\/hub\.txt)?)$/.test(o.ruta))return{s:0};
+ipcMain.handle('github',async(e,o)=>{if(!mia(e)||!/^(GET|PUT)$/.test(o?.m)||!/^\/(user|repos\/[\w.-]+\/hub-datos(\/contents\/(hub|marcas)\.txt)?)$/.test(o.ruta))return{s:0};
   try{const c=o.cuerpo?Buffer.from(String(o.cuerpo)):undefined,r=await pide(API+o.ruta,{m:o.m,cuerpo:c,cab:{Authorization:'Bearer '+String(o.tok).replace(/\W/g,''),Accept:'application/vnd.github+json',...(o.et?{'If-None-Match':String(o.et)}:{}),...(c?{'Content-Type':'application/json','Content-Length':c.length}:{})}});
     return{s:r.s,et:r.h.etag||'',lim:r.h['x-ratelimit-remaining']=='0',t:r.b.toString()}}catch{return{s:0}}});
 /* el permiso y la llave se guardan cifrados con la cuenta de Windows */
@@ -107,7 +108,8 @@ ipcMain.handle('clima',async(e,a,o,q)=>{const f=x=>/^\d{4}-\d\d-\d\d$/.test(x);i
 
 /* ---- versiones nuevas: se bajan aparte, se comprueban y se usan al reabrir ---- */
 let nov={estado:''},buscando=false;
-const novedad=o=>{nov=o;if(win&&!win.isDestroyed())win.webContents.send('novedad',nov)};
+const novedad=o=>{nov=o;if(o.estado=='lista'&&escondida&&!pedidos.size){app.relaunch({args:[...process.argv.slice(1).filter(x=>x!='--oculto'),'--oculto']});return app.quit()} /* escondida junto al reloj: se actualiza sin molestar */
+  if(win&&!win.isDestroyed())win.webContents.send('novedad',nov)};
 async function busca(){if(buscando||!V||nov.estado=='lista')return;buscando=true;
   try{novedad({estado:'buscando'});const r=await pide(SITIO+'pc/version.json?t='+Date.now(),{tope:1e5});if(r.s!=200)throw Error('sitio '+r.s);
     const m=JSON.parse(r.b),f=V.lee();if(!/^\d+\.\d+\.\d+$/.test(m.v)||!/^[0-9a-f]{64}$/.test(m.sha256))throw Error('ficha');
@@ -119,8 +121,31 @@ async function busca(){if(buscando||!V||nov.estado=='lista')return;buscando=true
   catch(e){console.error('versión:',e.message);novedad({estado:'error'})}finally{buscando=false}}
 function versionBien(){if(!V)return;const f=V.lee();if(f&&f.v==V.en&&f.intentos)V.escribe({...f,intentos:0});
   try{for(const x of V.fs.readdirSync(V.dir))if(/\.asar(\.tmp)?$/.test(x)&&x!=`hub-${f?.v}.asar`&&x!=`hub-${V.en}.asar`)V.fs.rmSync(path.join(V.dir,x),{force:true})}catch{}}
-ipcMain.on('version',(e,q)=>{if(!mia(e))return;if(q=='busca')busca();if(q=='estado')e.sender.send('novedad',nov);if(q=='usa'&&nov.estado=='lista'){app.relaunch();app.quit()}});
+ipcMain.on('version',(e,q)=>{if(!mia(e))return;if(q=='busca')busca();if(q=='estado')e.sender.send('novedad',nov);if(q=='usa'&&nov.estado=='lista'){app.relaunch({args:process.argv.slice(1).filter(x=>x!='--oculto')});app.quit()}});
 ipcMain.once('anda',()=>{versionBien();setTimeout(busca,process.env.HUB_SITIO?500:6000);setInterval(busca,3*36e5)});
+
+/* ---- recordatorios: los avisos salen de acá, así suenan aunque la ventana esté escondida ---- */
+require(path.join(WEB,'avisos.js'));const AV=globalThis.Avisos;
+let recs=[],av={queda:false,dicho:{}},bandeja=null,saliendo=false;const vivos=new Map;globalThis.HubAvisos={vivos,mira:()=>mira()};
+try{const o=JSON.parse(lee('avisos.json'));av={queda:!!o.queda,dicho:o.dicho||{},contado:!!o.contado}}catch{}
+const anotaAv=()=>{for(const k in av.dicho)if((AV.parte(k)?.d||'')<AV.mas(AV.iso(new Date()),-2))delete av.dicho[k];try{escribe('avisos.json',JSON.stringify(av))}catch(e){console.error(e)}};
+escondida=av.queda&&process.argv.includes('--oculto');
+const responde=(k,que)=>{const v=vivos.get(k);if(que=='luego'){av.dicho[k]=Date.now()+AV.LUEGO;anotaAv()}else if(que=='hecho'){const p=AV.parte(k),r=p&&recs.find(x=>x.id==p.id);if(r)AV.pone(r,p.d,p.i,Date.now());if(win&&!win.isDestroyed())win.webContents.send('aviso',{k,ts:Date.now()})}if(que!='ver'){vivos.delete(k);v?.close()}else muestra()};
+function suena(r,q){if(!Notification.isSupported())return;const k=q.k;av.dicho[k]=r.fijo?Date.now()+AV.FIJO:9e15;anotaAv();
+  const n=new Notification({id:k,title:r.t,body:q.h+'  '+AV.cuerpo(r,q,asp.idi),timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.tx(asp.idi,r.bot)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
+  n.on('action',(e,i)=>responde(k,(e?.actionIndex??i)==0?'hecho':'luego'));n.on('click',()=>responde(k,'ver'));n.on('failed',(_,e)=>{console.error('aviso:',e);win?.flashFrame(true)});
+  n.on('close',()=>{const v=vivos.get(k);if(v==n&&r.fijo){vivos.delete(k);av.dicho[k]=Date.now()+AV.FIJO;anotaAv()}}); /* los que no se quitan vuelven a los 5 minutos */
+  vivos.get(k)?.close();vivos.set(k,n);n.show()}
+function mira(){const ya=new Date(),van=new Set;for(const r of recs)if(r.pc&&r.act)for(const q of[AV.vigente(r,ya)])if(q){van.add(q.k);if(+ya>=(av.dicho[q.k]||0)+(vivos.has(q.k)?2*AV.FIJO:0))suena(r,q)} /* si sigue en pantalla insiste cada 15 minutos; si lo cerraron, a los 5 */
+  for(const[k,n]of vivos)if(!van.has(k)){vivos.delete(k);n.close()}}
+if(process.platform=='win32')try{Notification.handleActivation(d=>{const t=decodeURIComponent(d.arguments||'');for(const k of vivos.keys())if(t.includes(k))return responde(k,d.type=='action'?d.actionIndex?'luego':'hecho':'ver')})}catch(e){console.error(e)}
+function acomoda(){const q=av.queda;if(q&&!bandeja)try{bandeja=new Tray(nativeImage.createFromPath(path.join(__dirname,'recursos','icono.png')).resize({width:32,height:32}));bandeja.setToolTip('Hub');bandeja.on('click',muestra)}catch(e){console.error(e)}
+  if(!q&&bandeja){bandeja.destroy();bandeja=null}bandeja?.setContextMenu(Menu.buildFromTemplate([{label:AV.tx(asp.idi,'abrir'),click:muestra},{label:AV.tx(asp.idi,'salir'),click:()=>{saliendo=true;app.quit()}}]));
+  if(process.platform=='win32'&&app.isPackaged)try{app.setLoginItemSettings({openAtLogin:q,path:process.execPath,args:['--oculto']})}catch(e){console.error(e)}}
+ipcMain.on('avisos',(e,l)=>{if(!mia(e)||!Array.isArray(l))return;recs=l.map(AV.sano);mira()});
+ipcMain.on('avisos-queda',(e,b)=>{if(!mia(e))return;av.queda=b;anotaAv();acomoda()});
+ipcMain.on('avisos-estado',e=>{e.returnValue={queda:av.queda}});
+app.on('before-quit',()=>saliendo=true);
 
 /* ---- ventana ---- */
 let asp={b:'#210E15',f:'#F5E7DA',claro:false,idi:'es'};
@@ -133,22 +158,23 @@ function abrir(){
     titleBarStyle:'hidden',titleBarOverlay:{color:asp.b,symbolColor:asp.f,height:34},
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,backgroundThrottling:false}});
   if(process.platform=='win32')try{const i=path.join(path.dirname(process.execPath),'icono.ico');win.setAppDetails({appId:IDW,appIconPath:fs.existsSync(i)?i:process.execPath,appIconIndex:0,relaunchCommand:`"${process.execPath}"`,relaunchDisplayName:'Hub'})}catch(e){console.error(e)}
-  if(b.max)win.maximize();
-  win.once('ready-to-show',()=>win.show());const v=win;setTimeout(()=>{if(!v.isDestroyed()&&!v.isVisible())v.show()},5000);
-  win.on('close',()=>{try{escribe('ventana.json',JSON.stringify({...win.getNormalBounds(),max:win.isMaximized()}))}catch{}});
+  if(b.max)escondida?maxi=true:win.maximize();
+  const v=win;if(!escondida){win.once('ready-to-show',()=>win.show());setTimeout(()=>{if(!v.isDestroyed()&&!v.isVisible())v.show()},5000)}
+  for(const s of['query-session-end','session-end'])win.on(s,()=>saliendo=true);
+  win.on('close',e=>{if(av.queda&&!saliendo){e.preventDefault();escondida=true;win.hide();if(!av.contado){av.contado=true;anotaAv();new Notification({title:'Hub',body:AV.tx(asp.idi,'sigue')}).show()}}try{escribe('ventana.json',JSON.stringify({...win.getNormalBounds(),max:win.isMaximized()}))}catch{}});
   win.on('closed',()=>win=null);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('hub://app/'))e.preventDefault()});
   win.webContents.on('context-menu',(_,p)=>{if(p.isEditable||p.selectionText)Menu.buildFromTemplate([{label:MENU[asp.idi][0],role:'cut',enabled:p.editFlags.canCut},{label:MENU[asp.idi][1],role:'copy',enabled:p.editFlags.canCopy},{label:MENU[asp.idi][2],role:'paste',enabled:p.editFlags.canPaste}]).popup()});
   win.loadURL('hub://app/index.html')}
 app.whenReady().then(()=>{
-  if(process.platform=='win32')try{require('./accesos.js')({shell,id:IDW,exe:process.execPath,escritorio:app.getPath('desktop'),appdata:app.getPath('appData')})}catch(e){console.error(e)}
+  if(process.platform=='win32')try{require('./accesos.js')({shell,id:IDW,exe:process.execPath,clsid:CLSID,escritorio:app.getPath('desktop'),appdata:app.getPath('appData')})}catch(e){console.error(e)}
   try{asp=aspOk(JSON.parse(lee('aspecto.json')))||asp}catch{}nativeTheme.themeSource=asp.claro?'light':'dark';Menu.setApplicationMenu(null);
   protocol.handle('hub',q=>{const u=new URL(q.url),f=path.normalize(path.join(WEB,decodeURIComponent(u.pathname)));if(u.host!='app'||!f.startsWith(WEB+path.sep))return new Response('',{status:404});return net.fetch(pathToFileURL(f).href)});
   session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
   session.defaultSession.webRequest.onBeforeRequest((d,ok)=>ok({cancel:!/^(hub|file|devtools|data|blob):/.test(d.url)}));
   session.defaultSession.setPermissionRequestHandler((w,p,ok)=>ok(p=='clipboard-sanitized-write'));
   try{enl={...enl,...JSON.parse(lee('enlace.json'))}}catch{}
-  copiaDelDia();setInterval(copiaDelDia,36e5);if(enl.activo&&enl.codigo)abre();
+  copiaDelDia();setInterval(copiaDelDia,36e5);setInterval(mira,+process.env.HUB_AVISOS||10000);if(av.queda)acomoda();if(enl.activo&&enl.codigo)abre();
   abrir()});
 app.on('window-all-closed',()=>app.quit());

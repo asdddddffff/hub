@@ -1,6 +1,6 @@
 // Widget del iPhone: abre el paquete cifrado de verdad y da lo mismo que Hub. node pruebas/widget.js [carpeta]
 const{chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),ok=(n,c,x='')=>{console.log(c?'ok   ':'FALLA',n,c?'':x);if(!c)process.exitCode=1},C=process.argv[2];require(R+'/web/sinc.js');
-const fuente=fs.readFileSync(R+'/web/widget.js','utf8'),F=Object.getPrototypeOf(async()=>{}).constructor;
+const fuente=fs.readFileSync(R+'/web/avisos.js','utf8')+'\n'+fs.readFileSync(R+'/web/widget.js','utf8'),F=Object.getPrototypeOf(async()=>{}).constructor;
 async function corre({fam=null,param=null,llavero={},s=200,cuerpo='',escribe='',hora}={}){const v={textos:[],alertas:[],puesto:0,mostro:0,llavero,pedidos:[],img:[]};
  const pila=()=>{const o={addText(t){v.textos.push(t);return{}},addStack:pila,addSpacer(){},setPadding(){},topAlignContent(){},layoutVertically(){},layoutHorizontally(){},addImage:()=>({centerAlignImage(){}}),presentLarge(){v.mostro++}};return o};
  const D0=Date,Da=hora?class extends D0{constructor(...a){super(...(a.length?a:[hora]))}static now(){return+new D0(hora)}}:D0,B=b=>({getBytes:()=>[...b],toRawString:()=>Buffer.from(b).toString()});

@@ -1,6 +1,7 @@
 // Hub en la pantalla de bloqueo y de inicio del iPhone, con la app Scriptable.
-// Solo lee: baja tus datos cifrados de tu GitHub privado y los abre acá, en el iPhone. El código queda en el llavero del iPhone.
-const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo';
+// Baja tus datos cifrados de tu GitHub privado y los abre acá, en el iPhone. El código queda en el llavero del iPhone.
+// También pone los recordatorios como avisos del iPhone. Lo que marcás desde un aviso se guarda cifrado en un archivo aparte, sin tocar tus datos.
+const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas';
 const TX = {
   es: { dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código es viejo. Copiá el de Hub otra vez.', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
   en: { dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code is old. Copy the one in Hub again.', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
@@ -31,6 +32,18 @@ function descifra(k, d) {
   for (let i = 0, c = 2; i < n; i += 16, c++) { e[12] = c >>> 24; e[13] = c >>> 16; e[14] = c >>> 8; e[15] = c; bloque(w, e, s); for (let j = 0; j < 16 && i + j < n; j++) r[i + j] = d[12 + i + j] ^ s[j]; }
   return r;
 }
+/* cerrar un paquete: deflate sin comprimir, AES y la firma GCM. La firma multiplica en GF(2^128) */
+function gcm(k, d, iv) {
+  const w = claves(k), e = new Uint8Array(16), s = new Uint8Array(16), n = d.length, r = new Uint8Array(n + 28); r.set(iv); e.set(iv);
+  const pal = (b, i) => (b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0, z = new Uint8Array(16); bloque(w, new Uint8Array(16), z); const H = [0, 4, 8, 12].map(i => pal(z, i));
+  const ctr = c => { e[12] = c >>> 24; e[13] = c >>> 16; e[14] = c >>> 8; e[15] = c; bloque(w, e, s); };
+  for (let i = 0, c = 2; i < n; i += 16, c++) { ctr(c); for (let j = 0; j < 16 && i + j < n; j++) r[12 + i + j] = d[i + j] ^ s[j]; }
+  let y = [0, 0, 0, 0]; const por = x => { let v = [...H]; const o = [0, 0, 0, 0]; for (let i = 0; i < 128; i++) { if (x[i >> 5] >>> 31 - (i & 31) & 1) for (let j = 0; j < 4; j++) o[j] ^= v[j]; const u = v[3] & 1; v = [v[0] >>> 1, v[1] >>> 1 | v[0] << 31, v[2] >>> 1 | v[1] << 31, v[3] >>> 1 | v[2] << 31]; if (u) v[0] ^= 0xe1000000; } return o; };
+  const b = new Uint8Array(16); for (let i = 0; i < n; i += 16) { b.fill(0); b.set(r.subarray(12 + i, 12 + Math.min(n, i + 16))); y = por([0, 4, 8, 12].map((q, j) => y[j] ^ pal(b, q))); }
+  y = por([y[0], y[1], y[2] ^ Math.floor(n / 0x20000000), y[3] ^ n << 3]); ctr(1); for (let i = 0; i < 16; i++) r[12 + n + i] = s[i] ^ y[i >> 2] >>> 24 - (i & 3) * 8;
+  return r;
+}
+function sinComprimir(d) { const o = []; for (let i = 0; i < d.length || !i; i += 65535) { const t = d.slice(i, i + 65535), l = t.length; o.push(i + 65535 >= d.length ? 1 : 0, l & 255, l >> 8, ~l & 255, ~l >> 8 & 255); for (const b of t) o.push(b); } return Uint8Array.from(o); }
 function infla(d) {
   let p = 0, b = 0, nb = 0, o = new Uint8Array(d.length * 6 + 1024), n = 0;
   const bits = c => { while (nb < c) { if (p >= d.length) throw Error('corto'); b |= d[p++] << nb; nb += 8; } const v = b & (1 << c) - 1; b >>>= c; nb -= c; return v; };
@@ -52,14 +65,61 @@ function infla(d) {
 /* ---- datos ---- */
 const parte = c => { const m = String(c).trim().match(/H1\.([\w-]{43})\.([A-Za-z0-9-]{1,39})\.(\w{20,255})$/); return m && { k: m[1], due: m[2], tok: m[3] }; };
 const dos = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
+const llaveDe = c => Data.fromBase64String(c.k.replace(/-/g, '+').replace(/_/g, '/') + '=').getBytes();
+async function pedido(c, archivo, cuerpo) {
+  const r = new Request(`https://api.github.com/repos/${c.due}/hub-datos/contents/${archivo}`); r.timeoutInterval = 12;
+  r.headers = { Authorization: 'Bearer ' + c.tok, Accept: archivo == 'hub.txt' ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'User-Agent': 'Hub', 'Cache-Control': 'no-cache' };
+  if (cuerpo) { r.method = 'PUT'; r.headers = { ...r.headers, 'Content-Type': 'application/json' }; r.body = JSON.stringify(cuerpo); }
+  let t; try { t = await r.loadString(); } catch (e) { throw Error('red'); }
+  return { q: r.response.statusCode, t };
+}
+const abre = (c, s) => { s = s.replace(/\s/g, ''); if (!s.startsWith('HUB1:')) throw 0; return JSON.parse(Data.fromBytes(Array.from(infla(descifra(llaveDe(c), Uint8Array.from(Data.fromBase64String(s.slice(5)).getBytes()))))).toRawString()); };
 async function baja(c) {
-  const r = new Request(`https://api.github.com/repos/${c.due}/hub-datos/contents/hub.txt`); r.timeoutInterval = 12;
-  r.headers = { Authorization: 'Bearer ' + c.tok, Accept: 'application/vnd.github.raw+json', 'User-Agent': 'Hub', 'Cache-Control': 'no-cache' };
-  let s; try { s = await r.loadString(); } catch (e) { throw Error('red'); }
-  const q = r.response.statusCode; if (q == 401 || q == 403 || q == 404) throw Error('per'); if (q != 200) throw Error('red');
-  try { s = s.replace(/\s/g, ''); if (!s.startsWith('HUB1:')) throw 0; const k = Data.fromBase64String(c.k.replace(/-/g, '+').replace(/_/g, '/') + '=').getBytes();
-    const o = JSON.parse(Data.fromBytes(Array.from(infla(descifra(k, Uint8Array.from(Data.fromBase64String(s.slice(5)).getBytes()))))).toRawString()); return o.s || o.S || o; }
-  catch (e) { throw Error('lla'); }
+  const { q, t: s } = await pedido(c, 'hub.txt'); if (q == 401 || q == 403 || q == 404) throw Error('per'); if (q != 200) throw Error('red');
+  try { const o = abre(c, s); return o.s || o.S || o; } catch (e) { throw Error('lla'); }
+}
+
+/* ---- recordatorios ---- */
+const AV = globalThis.Avisos, enWidget = () => config.runsInWidget || config.runsInAccessoryWidget;
+const leeM = () => { try { const o = JSON.parse(Keychain.get(MARCAS)); return { m: {}, ...o }; } catch (e) { return { m: {} }; } }, guardaM = o => Keychain.set(MARCAS, JSON.stringify(o));
+const junta = (a, b) => { const o = { ...a }, tope = AV.mas(AV.iso(new Date()), -14); for (const k in b) if (Math.abs(b[k]) > Math.abs(o[k] || 0)) o[k] = b[k]; for (const k in o) if ((AV.parte(k) || { d: '' }).d < tope) delete o[k]; return o; };
+const conMarcas = S => { const l = (S.recs || []).map(AV.sano), m = leeM().m; for (const k in m) { const p = AV.parte(k), r = p && l.find(x => x.id == p.id); if (r) AV.pone(r, p.d, p.i, m[k]); } return l; };
+const enlace = (k, que) => { let u; try { u = URLScheme.forRunningScript().split('?')[0]; } catch (e) { u = 'scriptable:///run/' + encodeURIComponent(Script.name()); } return `${u}?k=${encodeURIComponent(k)}&que=${que}`; };
+/* deja puestos los avisos que tocan y saca los que ya no; devuelve cuántos quedaron */
+async function pone(S) {
+  const recs = conMarcas(S), s = AV.programa(recs, new Date(), idi), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.en, a.bot].join('|');
+  const hecha = k => { const p = AV.parte(k), r = p && recs.find(x => x.id == p.id); return !r || !r.act || !r.cel || AV.hecha(r, p.d, p.i); }, saca = [];
+  for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (n.identifier.endsWith('|luego')) { if (hecha(u.k)) saca.push(n.identifier); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
+  if (saca.length) await Notification.removePending(saca);
+  const viejas = (await Notification.allDelivered()).filter(n => n.identifier.startsWith('hub|') && n.identifier != 'hub|fin' && hecha((n.userInfo || {}).k)).map(n => n.identifier); if (viejas.length) await Notification.removeDelivered(viejas);
+  for (const a of quiero.values()) await avisa(a, firma(a));
+  return s.length;
+}
+async function avisa(a, s) {
+  const n = new Notification(); n.identifier = a.id; n.title = a.t; n.body = a.x; n.sound = 'default'; n.threadIdentifier = 'hub|' + a.r; n.userInfo = { k: a.k, s }; n.openURL = enlace(a.k, 'ver');
+  if (a.k) { n.addAction(a.bot, enlace(a.k, 'hecho')); n.addAction(AV.tx(idi, 'luego'), enlace(a.k, 'luego')); } n.setTriggerDate(new Date(a.en)); await n.schedule();
+}
+/* manda a GitHub lo marcado y cuántos avisos hay puestos, para que Hub lo muestre */
+async function manda(c, cuantos) {
+  const g = leeM(), dia = AV.iso(new Date()), v = cuantos + ' ' + dia; if (!g.falta && g.v == v) return;
+  for (let i = 0; i < 2; i++) {
+    const { q, t: s } = await pedido(c, 'marcas.txt'); if (q != 200 && q != 404) return; let sha, m = leeM().m;
+    if (q == 200) { const j = JSON.parse(s); sha = j.sha; try { m = junta(abre(c, Data.fromBase64String(j.content.replace(/\s/g, '')).toRawString()).m, m); } catch (e) {} }
+    const iv = [0, 0].map(() => UUID.string().replace(/-/g, '').slice(0, 12)).join('').match(/../g).map(x => parseInt(x, 16)), d = Data.fromString(JSON.stringify({ m, v: { f: Date.now(), n: cuantos } })).getBytes();
+    const p = Data.fromBytes(Array.from(gcm(llaveDe(c), sinComprimir(d), Uint8Array.from(iv)))).toBase64String();
+    const r = await pedido(c, 'marcas.txt', { message: 'Hub', content: Data.fromString('HUB1:' + p).toBase64String(), sha }); if (r.q == 200 || r.q == 201) { guardaM({ m, v }); return; } if (r.q != 409 && r.q != 422) return;
+  }
+}
+/* se tocó un aviso o uno de sus botones */
+async function responde(S, k, que) {
+  const p = AV.parte(k), r = p && (S.recs || []).map(AV.sano).find(x => x.id == p.id); if (!r) return false;
+  if (que == 'ver') { const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(conMarcas(S).find(x => x.id == p.id), { d: p.d, i: p.i }, idi); a.addAction(AV.tx(idi, r.bot)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
+  if (!que) return true;
+  const suyos = l => l.filter(n => n.identifier.startsWith('hub|') && (n.userInfo || {}).k == k).map(n => n.identifier), pen = suyos(await Notification.allPending()), ent = suyos(await Notification.allDelivered());
+  if (pen.length && que == 'hecho') await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
+  if (que == 'hecho') { const g = leeM(); g.m = junta(g.m, { [k]: Date.now() }); g.falta = 1; guardaM(g); }
+  else await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.tx(idi, r.bot), en: Date.now() + AV.LUEGO }, 'luego');
+  return true;
 }
 function resumen(S, d = new Date()) {
   const h = iso(d), x = S.dias[h] || {}, a = S.ajustes, w = d.getDay(), cl = n => Math.max(0, Math.min(1, n)), u = [];
@@ -71,7 +131,7 @@ function resumen(S, d = new Date()) {
   const todo = [...it.map(i => i.hecho[h]), ...top.map(z => z.ok)];
   return { h, pc: Math.round(100 * u.reduce((p, c) => p + c, 0) / u.length), sig: sig ? (sig.hora ? sig.hora + ' ' : '') + sig.t : '', top, hechos: todo.filter(Boolean).length, total: todo.length, agua: x.agua || 0, metaAgua: a.agua, sueno: x.sueno || 0, metaSueno: a.sueno || 8 };
 }
-const poda = S => { const h = iso(new Date()); return { ajustes: S.ajustes, plan: S.plan.filter(p => p.rep || p.fecha >= h).map(p => ({ ...p, hecho: p.hecho[h] ? { [h]: 1 } : {} })), habitos: S.habitos.map(x => ({ hecho: x.hecho[h] ? { [h]: 1 } : {} })), dias: S.dias[h] ? { [h]: S.dias[h] } : {} }; };
+const poda = S => { const h = iso(new Date()), ay = AV.mas(h, -1), dos2 = o => Object.fromEntries([ay, h].filter(d => (o || {})[d]).map(d => [d, o[d]])); return { recs: (S.recs || []).map(r => ({ ...r, hecho: dos2(r.hecho) })), ajustes: S.ajustes, plan: S.plan.filter(p => p.rep || p.fecha >= h).map(p => ({ ...p, hecho: p.hecho[h] ? { [h]: 1 } : {} })), habitos: S.habitos.map(x => ({ hecho: x.hecho[h] ? { [h]: 1 } : {} })), dias: S.dias[h] ? { [h]: S.dias[h] } : {} }; };
 
 /* ---- dibujo ---- */
 function anillo(v, texto, abajo) {
@@ -108,16 +168,20 @@ async function pide(aviso) {
   if (await a.presentAlert() == -1) return null; const c = a.textFieldValue(0); return parte(c) ? c.trim() : pide(t('mal'));
 }
 async function principal() {
+  const q = args.queryParameters || {}, guardado = () => { try { return JSON.parse(Keychain.get(GUARDADO)); } catch (e) { return null; } };
+  /* desde un aviso: primero anota y acomoda los avisos con lo que ya hay en el iPhone, así anda sin internet; después manda */
+  if (q.k && !enWidget()) { const S = guardado(); if (S) { if (TX[S.ajustes.idioma]) idi = S.ajustes.idioma; if (await responde(S, q.k, q.que)) { const n = await pone(S); try { await manda(parte(Keychain.get(LLAVE)), n); } catch (e) {} if (typeof App != 'undefined' && App.close) App.close(); Script.complete(); return; } } }
   let c = Keychain.contains(LLAVE) ? Keychain.get(LLAVE) : '', S = null, error = '';
   const usa = o => { S = o; if (TX[S.ajustes.idioma]) idi = S.ajustes.idioma; };
   for (let nuevo = false; ;) {
-    if (!c && !config.runsInWidget && !config.runsInAccessoryWidget) { c = await pide(error && t(error)); if (!c) return; nuevo = true; }
+    if (!c && !enWidget()) { c = await pide(error && t(error)); if (!c) return; nuevo = true; }
     if (!c) break;
     try { usa(await baja(parte(c))); Keychain.set(LLAVE, c); try { Keychain.set(GUARDADO, JSON.stringify(poda(S))); } catch (e) {} if (nuevo) { const a = new Alert(); a.title = t('bien'); a.message = t('bienm'); a.addAction('OK'); await a.presentAlert(); } break; }
-    catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'red' || config.runsInWidget || config.runsInAccessoryWidget) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
+    catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'red' || enWidget()) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
   }
+  if (S) { let n = -1; try { n = await pone(S); } catch (e) {} if (n >= 0 && c && !error) try { await manda(parte(c), n); } catch (e) {} }
   const w = arma(S && resumen(S), config.widgetFamily || 'large', S, error && t(error));
-  if (config.runsInWidget || config.runsInAccessoryWidget) Script.setWidget(w); else await w.presentLarge();
+  if (enWidget()) Script.setWidget(w); else await w.presentLarge();
   Script.complete();
 }
 await principal();

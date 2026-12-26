@@ -8,7 +8,7 @@ addEventListener('input',e=>{filtra=e.target.type=='search'},true);
 const reciente=()=>performance.now()-toque<1500,va=(e,k,o)=>e?.animate?.(k,{easing:SUAVE,fill:'backwards',...o});
 const cada=(v,q,f)=>{const n={};return[...v.querySelectorAll(q)].map(e=>{const c=e.closest('.c')?.className||'',i=n[c]=(n[c]??-1)+1;return[c+'|'+i,e,f(e)]})};
 const cifra=e=>{const t=e.firstChild;return t?.nodeType==3&&/^[\d.,–\/]+( h)?$/.test(t.data)?t.data:null},llave=e=>[e.dataset.a,e.dataset.id,e.dataset.n].join(':');
-const filas=v=>[...v.querySelectorAll('.it,.racha,.nota,.rec')].map(e=>{const b=e.matches('[data-a]')?e:e.querySelector('[data-a]');return[b?llave(b):'',e]});
+const filas=v=>[...v.querySelectorAll('.it,.racha,.nota,.rec,.rcd')].map(e=>{const b=e.matches('[data-a]')?e:e.querySelector('[data-a]');return[b?llave(b):'',e]});
 const ancho=e=>e.style.height||e.style.width;
 /* recuadro del día: nombre, fecha, temperatura, porcentaje y hasta dónde llegó el sol */
 const heroe=v=>{const h=v.querySelector('.he');if(!h)return null;const s=h.querySelector('.arco .ya');return{dn:h.querySelector('h1 small').textContent,fe:h.querySelector('h1').lastChild.textContent,t:h.querySelector('#clima b')?.textContent,pc:parseInt(h.querySelector('.arco .pc').textContent),sol:s?s.getTotalLength():null}};
@@ -23,7 +23,7 @@ const extra=v=>{const q=s=>v.querySelector(s),l=q('#lienzo'),cab=q('#cabeza'),m=
   pil:GRUPOS.map(g=>{const e=q(g+' [aria-pressed=true]');return e&&{...caja(e),w:e.offsetWidth}}),cab:cab?.value.trim()&&{t:cab.value,r:cab.getBoundingClientRect()}}};
 function foto(v,nav){if(quieto()||!reciente()||filtra)return null;const a=nav.querySelector('[aria-current]');
   return{...extra(v),he:heroe(v),nav:a?.getBoundingClientRect(),num:new Map(cada(v,'.n',cifra).map(([k,,t])=>[k,t])),txt:new Map(cada(v,'.arco .pc,.media path~text:first-of-type',e=>e.textContent).map(([k,,t])=>[k,t])),
-    si:new Set([...v.querySelectorAll('.o[aria-checked=true],.niv [aria-pressed=true],.tubos .s')].map(llave)),fil:new Set(filas(v).map(x=>x[0])),bar:new Map(cada(v,'.barra i,.cols i',ancho).map(([k,,t])=>[k,t]))}}
+    si:new Set([...v.querySelectorAll('.o[aria-checked=true],.niv [aria-pressed=true],.tms [aria-pressed=true],.tubos .s')].map(llave)),fil:new Set(filas(v).map(x=>x[0])),bar:new Map(cada(v,'.barra i,.cols i',ancho).map(([k,,t])=>[k,t]))}}
 /* número: las cifras que cambian salen y entran; el texto de verdad queda entero para lectores de pantalla */
 function numero(t,antes,dir=1,entera){if(!t||t.nodeType!=3||antes==null)return;const nuevo=t.data,g=document.createElement('span');let n=0,igual='';if(nuevo==antes)return;g.className='t-num';g.style.setProperty('--s',dir);
   /* las cifras cambian una por una; las palabras, enteras */
@@ -96,6 +96,7 @@ function sigue(v,nav,f,que,dir){if(!f)return;const a=nav.querySelector('[aria-cu
   detalles(v,f);
   for(const e of v.querySelectorAll('.o[aria-checked=true]'))if(!f.si.has(llave(e))){e.classList.add('t-marca');va(e.closest('.it.si')?.querySelector('.t'),[{textDecorationColor:'transparent',color:'var(--f)'},{}],{duration:350})}
   for(const e of v.querySelectorAll('.niv [aria-pressed=true]'))if(!f.si.has(llave(e)))va(e.querySelector('i'),[{transform:'scale(.6)'},{transform:'none'}],{duration:350,easing:REBOTE});
+  for(const e of v.querySelectorAll('.tms [aria-pressed=true]'))if(!f.si.has(llave(e)))va(e,[{transform:'scale(.92)'},{transform:'none'}],{duration:350,easing:REBOTE});
   let n=0;for(const e of v.querySelectorAll('.tubos .s'))if(!f.si.has(llave(e)))va(e,[{backgroundColor:getComputedStyle(e).getPropertyValue('--card2')},{}],{duration:250,delay:40*n++});
   const nu=filas(v).filter(([k])=>k&&!f.fil.has(k));if(nu.length<4)for(const[,e]of nu){const h=e.offsetHeight,o={overflow:'hidden'};va(e,[{...o,opacity:0,height:'0px',minHeight:'0px',paddingBlock:'0px'},{...o,opacity:1,height:h+'px',minHeight:'0px'}],{duration:250})}}
 const sacude=e=>{if(!e||quieto())return;e.getAnimations?.().forEach(a=>a.cancel());va(e,[0,6,-8,6,-3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:320,easing:'ease-in-out'})};
