@@ -1,0 +1,21 @@
+// Hablar en el iPhone con un reconocimiento de voz de mentira, y el plan B cuando iOS no lo da. node pruebas/voz.js
+const {chromium,devices}=require('playwright'),path=require('path'),ok=(n,c,x='')=>{console.log(c?'ok   ':'FALLA',n,c?'':x);if(!c)process.exitCode=1},w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch(),abre=async modo=>{const c=await b.newContext({...devices['iPhone 14'],locale:'es-AR'});await c.addInitScript(modo=>{Object.defineProperty(navigator,'standalone',{value:true});window.__v=[];
+ const F=class{start(){__v.push(this);setTimeout(()=>{if(modo.error)return this.onerror?.({error:modo.error});this.onstart?.()},20)}stop(){this.paro=1;if(!modo.sordo)setTimeout(()=>this.onend?.(),20)}abort(){}di(...l){this.onresult({results:l.map(t=>[{transcript:t}])})}};
+ delete window.SpeechRecognition;window.webkitSpeechRecognition=modo.nada?undefined:F},modo);const p=await c.newPage();p.on('pageerror',e=>ok('sin errores',0,e.message));await p.goto('file://'+path.join(__dirname,'../web/index.html')+'?prueba#hoy');await p.waitForSelector('#mic');return p};
+ const cab=p=>p.inputValue('#cabeza'),S=p=>p.evaluate(()=>__hub.S),av=p=>p.textContent('#toast'),foco=p=>p.evaluate(()=>document.activeElement.id);
+ let p=await abre({});ok('el botón se ve en el iPhone',await p.isVisible('#mic')&&/Hablar/.test(await p.textContent('#mic')));
+ await p.click('#mic');await w(60);ok('escucha en español',await p.evaluate(()=>__v[0].lang)=='es-AR'&&/Listo/.test(await p.textContent('#mic')));
+ await p.evaluate(()=>__v[0].di('dentista'));ok('escribe mientras hablás',await cab(p)=='Dentista');
+ await p.evaluate(()=>__v[0].di('dentista','dentista martes 16hs'));ok('no repite',await cab(p)=='Dentista martes 16hs',await cab(p));
+ await p.evaluate(()=>__v[0].di('dentista martes','16hs'));await p.click('#mic');await w(80);ok('termina y queda guardado',await cab(p)=='Dentista martes 16hs'&&(await S(p)).dicho.length==1&&/Dentista martes 16hs/.test(await p.textContent('.dicho'))&&/Hablar/.test(await p.textContent('#mic')));
+ await p.click('#mic');await w(60);await p.evaluate(()=>__v[1].di('comprar pan'));await p.click('#mic');await w(80);ok('cada vez, un renglón',await cab(p)=='Dentista martes 16hs\nComprar pan',await cab(p));
+ await p.click('[data-a=ordenar]');let s=await S(p);ok('ordenar no duplica ni borra lo dicho',s.dicho.length==2&&s.plan.length==1&&s.plan[0].hora=='16:00'&&s.lista.length==1&&await cab(p)=='',JSON.stringify(s.dicho));
+ await p.fill('#cabeza','una idea suelta');await p.click('[data-a=guardaD]');s=await S(p);ok('Guardar no lo manda al plan',s.dicho.length==3&&s.lista.length==1&&await cab(p)=='');
+ await p.click('#mic');await w(60);await p.evaluate(()=>__v[2].di('cuarta'));await p.click('#mic');await w(80);await p.click('[data-a=verD]');ok('ver todo',await p.locator('.dicho .it').count()==4);
+ await p.locator('.dicho [data-a=dix]').first().click();ok('borrar',(await S(p)).dicho.length==3);await p.click('#toast button');ok('deshacer',(await S(p)).dicho.length==4);
+ await p.screenshot({path:'/tmp/voz-1.png'});await p.locator('.ca').screenshot({path:'/tmp/voz-ca.png'});await p.reload();await p.waitForSelector('.dicho .it');ok('sigue al reabrir',(await S(p)).dicho.length==4);
+ await p.click('#mic');await w(50);await p.click('#mic');await w(80);ok('sin decir nada avisa',/No escuché/.test(await av(p))&&(await S(p)).dicho.length==4);
+ p=await abre({sordo:1});await p.click('#mic');await w(60);await p.evaluate(()=>__v[0].di('hola'));await p.click('#mic');await w(1100);ok('si iOS no avisa que terminó, cierra igual',/Hablar/.test(await p.textContent('#mic'))&&(await S(p)).dicho.length==1);
+ p=await abre({error:'service-not-allowed'});await p.click('#mic');await w(80);ok('sin permiso de iOS: explica el teclado',/micrófono del teclado/.test(await av(p)));await p.evaluate(()=>document.activeElement.blur());await p.click('#mic');ok('y después abre el teclado directo',await foco(p)=='cabeza'&&await p.evaluate(()=>__v.length)==1);
+ p=await abre({nada:1});await p.click('#mic');ok('sin reconocimiento: abre el teclado',await foco(p)=='cabeza'&&/teclado/.test(await av(p)));await b.close()})().catch(e=>{console.log('ROTO',e.message);process.exit(1)});
