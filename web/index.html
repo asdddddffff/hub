@@ -131,7 +131,7 @@ nav{position:fixed;z-index:6;left:8px;right:8px;bottom:8px;margin:0;padding:4px;
 @media(min-width:641px){.volver{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:1101px) and (max-width:1340px){.mo>h2>svg{display:none}}#fcon{align-items:end}.codigo{font:800 clamp(28px,4.4vw,46px)/1.1 var(--d);letter-spacing:.02em;user-select:all}.mays{text-transform:uppercase}
-.dic{margin-top:0}.dic [data-a=guardaD]{margin-left:auto}#mic[hidden]{display:none}#mic[aria-pressed=true] .i{animation:oye 1s infinite alternate}@keyframes oye{to{opacity:.35}}
+.dic{margin-top:0}.dic [data-a=guardaD]{margin-left:auto}#mic[hidden]{display:none}#oyeN{margin:0 0 10px;font-weight:600}#mic[aria-pressed=true] .i{animation:oye 1s infinite alternate}@keyframes oye{to{opacity:.35}}
 .dicho{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;display:grid;gap:6px}.dicho .fila{justify-content:space-between;min-height:36px}.dicho p{margin:0}.dicho .t{overflow-wrap:anywhere;padding:7px 0;flex:1}.dicho small{display:block;color:var(--mut);font-weight:400;font-size:14px}.dl.to2{max-height:360px;overflow:auto;overscroll-behavior:contain}
 @media(max-width:640px){#mic{flex:1 0 100%}.dic [data-a=guardaD],.dic [data-a=ordenar]{flex:1;margin:0}}
 /* colores e idioma */
@@ -303,24 +303,39 @@ if(WEB&&'serviceWorker'in navigator&&/^http/.test(location.protocol)){const habi
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia){lista=true;recarga()}});document.addEventListener('visibilitychange',recarga);
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const v=()=>r.update().catch(()=>{});setInterval(v,36e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v()})}).catch(()=>{});navigator.storage?.persist?.()}
 /* ---------- hablar: usa el reconocimiento de voz del equipo; si no está, el micrófono del teclado ---------- */
-const VOZ=WEB&&(window.SpeechRecognition||window.webkitSpeechRecognition);let oye=null,sinVoz=WEB&&(!VOZ||LS.g('sinvoz')==navigator.userAgent),dichoT=false;
-const mic=()=>{const b=$('#mic');if(!b)return;b.hidden=!!PC;b.setAttribute('aria-pressed',!!oye);b.lastElementChild.textContent=L(oye?'Listo':'Hablar')};
+const VOZ=WEB&&(window.SpeechRecognition||window.webkitSpeechRecognition);let oye=null,sinVoz=WEB&&(!VOZ||LS.g('sinvoz2')==navigator.userAgent),dichoT=false,notaV='',sordas=0;
+const mic=()=>{const b=$('#mic');if(!b)return;b.hidden=!!PC;b.setAttribute('aria-pressed',!!oye);b.lastElementChild.textContent=L(oye?.arranco?'Listo':oye?'Abriendo…':'Hablar')};
 const anotaDicho=t=>{let n=0;for(const x of String(t).split('\n').map(x=>x.trim()).filter(Boolean))if(!S.dicho.some(d=>d.t==x&&Date.now()-d.f<864e5)){S.dicho.unshift({id:uid(),t:x,f:Date.now()});n++}return n};
 const escribeCab=t=>{borr.cabeza=t;LS.s('borr',borr);const e=$('#cabeza');if(e){e.value=t;e.scrollTop=e.scrollHeight}};
-const PISTA='Tocá el micrófono del teclado y hablá. Después tocá «Guardar» u «Ordenar».';
-function porTeclado(){const e=$('#cabeza');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}toast(PISTA);clearTimeout(tT);tT=setTimeout(()=>$('#toast').hidden=true,9000)}
-function escuchar(){if(oye)return oye.fin();if(sinVoz)return porTeclado();
-  const v=new VOZ,antes=(borr.cabeza||'').trimEnd(),yo={dijo:'',fin(){clearTimeout(yo.t);try{v.stop()}catch{}setTimeout(()=>{try{v.abort()}catch{}cierra()},900)}};let ya=false;
+/* el aviso va arriba del recuadro, donde el teclado no lo tapa */
+const avisaV=(t,det)=>{notaV=t?L(t)+(det?` (${det})`:''):'';const e=$('#oyeN');if(e){e.textContent=notaV;e.hidden=!notaV}};
+const PISTA='Tocá el micrófono del teclado y hablá. Escribe en el idioma del teclado: si sale en otro, cambialo con el globo 🌐.';
+function porTeclado(det){avisaV(PISTA,det);const e=$('#cabeza');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+/* Apple no reconoce todas las variantes (es-AR no está): se prueban en orden */
+const variantes=()=>{const n=navigator.language,l=IOS?{es:['es-MX','es-ES','es-US'],en:['en-US','en-GB'],pt:['pt-BR','pt-PT']}[idi]:[{es:'es-AR',en:'en-US',pt:'pt-BR'}[idi]];return n.toLowerCase().startsWith(idi+'-')&&n!='es-AR'?[n,...l.filter(x=>x!=n)]:l};
+function escuchar(){if(oye)return oye.arranco?oye.fin():oye.rinde();if(sinVoz)return porTeclado();
+  const antes=(borr.cabeza||'').trimEnd(),lv=variantes(),yo={dijo:'',n:0,arranco:false};let ya=false,v,t1;
+  const calla=()=>{if(v){v.onstart=v.onaudiostart=v.onend=v.onerror=v.onresult=null;try{v.abort()}catch{}}};
   const espera=ms=>{clearTimeout(yo.t);yo.t=setTimeout(yo.fin,ms)};
-  const cierra=msg=>{if(ya)return;ya=true;clearTimeout(yo.t);if(oye==yo)oye=null;const t=yo.dijo;
-    if(t){escribeCab((antes?antes+'\n':'')+t);anotaDicho(t);guardar();if(libre()&&cual()=='hoy'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))pintar();toast('Anotado y guardado')}else if(msg!==0)toast(msg||'No escuché nada. Probá de nuevo.');mic()};
-  v.lang={es:/^es-/i.test(navigator.language)?navigator.language:'es-AR',en:/^en-/i.test(navigator.language)?navigator.language:'en-US',pt:/^pt-/i.test(navigator.language)?navigator.language:'pt-BR'}[idi];v.continuous=true;v.interimResults=true;
-  v.onresult=e=>{if(ya)return;let t='';for(const q of e.results){const x=q[0].transcript.trim();if(x)t=!t||x.toLowerCase().startsWith(t.toLowerCase())?x:t+' '+x} /* algunos equipos repiten lo anterior en cada resultado */
-    if(!t)return;yo.dijo=t[0].toUpperCase()+t.slice(1);escribeCab((antes?antes+'\n':'')+yo.dijo);espera(6000)};
-  v.onstart=()=>espera(12000);v.onend=()=>cierra();
-  v.onerror=e=>{const k=e.error;if(yo.dijo||k=='no-speech'||k=='aborted')return cierra();sinVoz=true;if(k=='service-not-allowed'||k=='language-not-supported')LS.s('sinvoz',navigator.userAgent);
-    cierra(0);k=='network'?toast('Para hablar hace falta internet. También podés usar el micrófono del teclado.'):porTeclado();if(k=='network')sinVoz=false};
-  oye=yo;mic();document.activeElement?.blur();try{v.start()}catch{sinVoz=true;cierra(0);porTeclado()}}
+  const cierra=()=>{if(ya)return;ya=true;clearTimeout(yo.t);clearTimeout(t1);calla();if(oye==yo)oye=null;const t=yo.dijo;
+    if(t){sordas=0;avisaV('');escribeCab((antes?antes+'\n':'')+t);anotaDicho(t);guardar();if(libre()&&cual()=='hoy'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))pintar();toast('Anotado y guardado')}
+    else if(yo.arranco){if(++sordas>1)sinVoz=true;avisaV(sinVoz?'No te pude escuchar. Tocá «Hablar» otra vez y usá el micrófono del teclado.':'No escuché nada. Probá de nuevo.')}mic()};
+  yo.fin=()=>{clearTimeout(yo.t);try{v.stop()}catch{}setTimeout(cierra,900)};
+  yo.rinde=()=>{sinVoz=true;LS.s('sinvoz2',navigator.userAgent);cierra();porTeclado('sin respuesta')};
+  const falla=k=>{if(yo.dijo||k=='no-speech'||k=='aborted'&&yo.arranco)return cierra();
+    if(/^(service-not-allowed|language-not-supported)$/.test(k)&&yo.n<lv.length-1){calla();yo.n++;return prueba()}
+    cierra();if(k=='network')return avisaV('Para hablar hace falta internet. También podés usar el micrófono del teclado.');
+    sinVoz=true;if(/^(service-not-allowed|language-not-supported)$/.test(k))LS.s('sinvoz2',navigator.userAgent);avisaV('El iPhone no deja que Hub escuche. Tocá «Hablar» otra vez y usá el micrófono del teclado.',k)};
+  const prueba=()=>{v=new VOZ;v.lang=lv[yo.n];v.continuous=true;v.interimResults=true;
+    const empezo=()=>{if(ya)return;if(!yo.arranco){yo.arranco=true;clearTimeout(t1);avisaV('Te escucho. Cuando termines, tocá «Listo».');mic();espera(12000)}};
+    v.onstart=v.onaudiostart=empezo;v.onend=()=>{if(yo.arranco)cierra();else falla('aborted')};v.onerror=e=>falla(e.error);
+    v.onresult=e=>{if(ya)return;empezo();let t='';for(const q of e.results){const x=q[0].transcript.trim();if(x)t=!t||x.toLowerCase().startsWith(t.toLowerCase())?x:t+' '+x} /* algunos equipos repiten lo anterior en cada resultado */
+      if(!t)return;yo.dijo=t[0].toUpperCase()+t.slice(1);escribeCab((antes?antes+'\n':'')+yo.dijo);espera(6000)};
+    try{v.start()}catch{falla('service-not-allowed')}};
+  oye=yo;mic();avisaV('Abriendo el micrófono…');document.activeElement?.blur();
+  /* si iOS no contesta nada: puede ser que esté preguntando el permiso, así que sigue esperando pero ofrece la salida */
+  t1=setTimeout(()=>{if(!ya&&!yo.arranco)avisaV('El iPhone no contesta. Si pregunta por el micrófono, aceptalo. Si no, tocá el botón otra vez y usá el del teclado.')},2500);
+  prueba()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)oye?.fin()});
 const dictado=t=>{borr.cabeza=(borr.cabeza?borr.cabeza.trimEnd()+'\n':'')+t.trim();LS.s('borr',borr);const e=$('#cabeza');if(e)e.value=borr.cabeza;if(anotaDicho(t)){guardar();if(cual()=='hoy'&&libre())pintar()}};
 
@@ -378,10 +393,10 @@ async function copiar(t,ok){try{if(MO)MO.copiar(t);else await navigator.clipboar
 const ajustaDia=(k,n,tope)=>hacer(()=>dset(k,cl((dia()[k]||0)+n,0,tope)));
 const A={
   dia:e=>{D=e.n=='0'?hoy():mas(D,+e.n);pintar()},
-  ordenar(){const l=(borr.cabeza||'').split('\n').filter(x=>x.trim());if(!l.length)return $('#cabeza').focus();oye?.fin();delete borr.cabeza;LS.s('borr',borr);hacer(()=>{anotaDicho(l.join('\n'));return l.map(x=>sumar(x))},r=>r.length==1?fue(r[0]):L('{0} ideas ordenadas: {1} al plan, {2} a la lista',r.length,r.filter(x=>x.fecha).length,r.filter(x=>!x.fecha).length))},
+  ordenar(){const l=(borr.cabeza||'').split('\n').filter(x=>x.trim());if(!l.length)return $('#cabeza').focus();avisaV('');oye?.fin();delete borr.cabeza;LS.s('borr',borr);hacer(()=>{anotaDicho(l.join('\n'));return l.map(x=>sumar(x))},r=>r.length==1?fue(r[0]):L('{0} ideas ordenadas: {1} al plan, {2} a la lista',r.length,r.filter(x=>x.fecha).length,r.filter(x=>!x.fecha).length))},
   ej:e=>{borr.cabeza=(borr.cabeza?borr.cabeza.trimEnd()+'\n':'')+e.t;LS.s('borr',borr);pintar();$('#cabeza').focus()},
   mic(){MO?MO.dictar():escuchar()},
-  guardaD(){const t=(borr.cabeza||'').trim();if(!t)return $('#cabeza').focus();oye?.fin();delete borr.cabeza;LS.s('borr',borr);hacer(()=>anotaDicho(t),()=>L('Guardado en «Todo lo que dijiste»'))},
+  guardaD(){const t=(borr.cabeza||'').trim();if(!t)return $('#cabeza').focus();avisaV('');oye?.fin();delete borr.cabeza;LS.s('borr',borr);hacer(()=>anotaDicho(t),()=>L('Guardado en «Todo lo que dijiste»'))},
   verD(){dichoT=!dichoT;pintar()},dix:e=>hacer(()=>saca(S.dicho,e.id),'Borrado'),dip:e=>hacer(()=>sumar(de(S.dicho,e.id).t),fue),
   top:e=>hacer(()=>{const t=top3();t[e.n].ok=t[e.n].ok?0:1;dset('top',t)}),
   plan:e=>hacer(()=>{const x=de(S.plan,e.id),d=e.d||D;x.hecho[d]?delete x.hecho[d]:x.hecho[d]=1}),
@@ -450,7 +465,7 @@ hoy(){const x=dia(),a=S.ajustes,esHoy=D==hoy(),f=fe(D),it=items(D),hr=new Date()
 <div><p class="saludo">${esHoy?L(hr<6||hr>=20?'Buenas noches':hr<13?'Buen día':'Buenas tardes')+(a.nombre?', '+E(a.nombre):'')+'.':L('Estás viendo el {0}.',corta(D))}</p><p>${sig?L('Sigue {0} a las {1}.',E(sig.t),sig.hora):L(esHoy?'No queda nada con hora por hoy.':'Podés completar lo que faltó anotar.')}</p></div>
 <div class="fila"><button class="p r" data-a="dia" data-n="-1" aria-label="${L('Día anterior')}">${I('izq')}</button><button class="p r" data-a="dia" data-n="1" aria-label="${L('Día siguiente')}">${I('der')}</button>${esHoy?'':`<button class="p" data-a="dia" data-n="0">${L('Volver a hoy')}</button>`}</div></div>${arco(it,pc,esHoy)}
 <div class="pie"><b>${y<A0?fal==1?L('Falta 1 día para {0}',A0):L('Faltan {0} días para {1}',fal,A0):L('Quedan {0} días de {1}',fal,y)}</b><div class="barra" style="flex:1;max-width:420px;align-self:center"><i style="width:${av}%"></i></div><span>${L('{0}% de {1}',Math.round(av),y)}</span></div></section>
-<section class="c ca">${h2('idea','Despejá la cabeza','una idea por línea')}<textarea class="in" id="cabeza" data-b rows="4" aria-label="${L('Tus ideas, una por línea')}" placeholder="${['dentista martes 16hs','gimnasio lunes, miércoles y viernes 8am','comprar flores'].map(x=>L(x)).join('&#10;')}"></textarea><div class="fila"><button class="chip" data-a="ej" data-t="${L('llamar a mamá sábado 10am')}">${L('llamar a mamá sábado 10am')}</button><button class="chip" data-a="ej" data-t="${L('caminar todos los días 18hs')}">${L('caminar todos los días 18hs')}</button></div><div class="fila fin dic"><button class="p" id="mic" data-a="mic" hidden>${I('mic')}<span></span></button><button class="p" data-a="guardaD">${L('Guardar')}</button><button class="p a" data-a="ordenar">${L('Ordenar')} ${I('der')}</button></div><div class="dicho"><div class="fila nw"><b>${L('Todo lo que dijiste')}</b>${S.dicho.length>3?`<button class="chip" data-a="verD" aria-expanded="${dichoT}">${dichoT?L('Ver menos'):L('Ver todo ({0})',S.dicho.length)}</button>`:''}</div>${S.dicho.length?`<div class="dl ${dichoT?'to2':''}">${[...S.dicho].sort((a,b)=>b.f-a.f).slice(0,dichoT?1e9:3).map(d=>`<div class="it"><span class="t">${E(d.t)}<small>${hace(d.f)}</small></span><button class="x" data-a="dip" data-id="${d.id}" aria-label="${L('Pasar al plan')}: ${E(d.t)}" title="${L('Pasar al plan')}">${I('cal')}</button><button class="x" data-a="dix" data-id="${d.id}" aria-label="${L('Borrar')} ${E(d.t)}">${I('x')}</button></div>`).join('')}</div>`:`<p class="mut">${L('Lo que digas o escribas acá queda guardado, aunque después lo ordenes.')}</p>`}</div></section>
+<section class="c ca">${h2('idea','Despejá la cabeza','una idea por línea')}<p id="oyeN" role="status" ${notaV?'':'hidden'}>${E(notaV)}</p><textarea class="in" id="cabeza" data-b rows="4" aria-label="${L('Tus ideas, una por línea')}" placeholder="${['dentista martes 16hs','gimnasio lunes, miércoles y viernes 8am','comprar flores'].map(x=>L(x)).join('&#10;')}"></textarea><div class="fila"><button class="chip" data-a="ej" data-t="${L('llamar a mamá sábado 10am')}">${L('llamar a mamá sábado 10am')}</button><button class="chip" data-a="ej" data-t="${L('caminar todos los días 18hs')}">${L('caminar todos los días 18hs')}</button></div><div class="fila fin dic"><button class="p" id="mic" data-a="mic" hidden>${I('mic')}<span></span></button><button class="p" data-a="guardaD">${L('Guardar')}</button><button class="p a" data-a="ordenar">${L('Ordenar')} ${I('der')}</button></div><div class="dicho"><div class="fila nw"><b>${L('Todo lo que dijiste')}</b>${S.dicho.length>3?`<button class="chip" data-a="verD" aria-expanded="${dichoT}">${dichoT?L('Ver menos'):L('Ver todo ({0})',S.dicho.length)}</button>`:''}</div>${S.dicho.length?`<div class="dl ${dichoT?'to2':''}">${[...S.dicho].sort((a,b)=>b.f-a.f).slice(0,dichoT?1e9:3).map(d=>`<div class="it"><span class="t">${E(d.t)}<small>${hace(d.f)}</small></span><button class="x" data-a="dip" data-id="${d.id}" aria-label="${L('Pasar al plan')}: ${E(d.t)}" title="${L('Pasar al plan')}">${I('cal')}</button><button class="x" data-a="dix" data-id="${d.id}" aria-label="${L('Borrar')} ${E(d.t)}">${I('x')}</button></div>`).join('')}</div>`:`<p class="mut">${L('Lo que digas o escribas acá queda guardado, aunque después lo ordenes.')}</p>`}</div></section>
 <section class="c to inv">${h2('top','Top 3',L('{0} de {1}',top3().filter(t=>t.ok&&t.t).length,3))}<div>${top3().map((t,i)=>`<div class="it ${t.ok?'si':''}">${ch('top','',t.ok,L('Marcar prioridad {0}',i+1),`data-n="${i}"`)}<input class="t" style="background:none;border:0;min-height:44px" id="top${i}" data-v="top" data-n="${i}" value="${E(t.t)}" placeholder="${L(['Lo más importante','Después esto','Y esto'][i])}" aria-label="${L('Prioridad {0}',i+1)}"></div>`).join('')}</div></section>
 <section class="c pl">${h2('cal',esHoy?'Plan de hoy':'Plan del día',L('{0} de {1}',it.filter(i=>i.hecho[D]).length,it.length))}<div>${it.length?gr.map(([n,c])=>{const l=it.filter(c);return l.length?`<div class="gr">${L(n)}</div>`+l.map(i=>`<div class="it ${i.hecho[D]?'si':''}"><span class="hora">${i.hora||'–'}</span><button class="t" data-a="eplan" data-id="${i.id}">${E(i.t)}<small>${i.hora?durT(i.dur):L('en el día')}${i.rep?' · '+L('se repite'):''}</small></button>${ch('plan',i.id,i.hecho[D],L('Marcar {0}',i.t))}</div>`).join(''):''}).join(''):`<p class="mut">${L('Nada planeado. Sumá algo acá abajo.')}</p>`}</div><div class="fin">${form('fplan','nplan','Sumar: almuerzo con Sam 13hs','Sumar al plan')}</div></section>
 <section class="c ag">${h2('gota','Agua')}<div class="n">${x.agua||0}<small> / ${a.agua} ${L('vasos')}</small></div><div class="tubos">${Array.from({length:Math.min(a.agua,12)},(_,i)=>`<button class="${i<(x.agua||0)?'s':''}" data-a="tubo" data-n="${i+1}" aria-label="${i+1} ${L('vasos')}"></button>`).join('')}</div><div class="fila fin"><button class="p r" data-a="agua" data-n="-1" aria-label="${L('Un vaso menos')}">−</button><button class="p r a" data-a="agua" data-n="1" aria-label="${L('Un vaso más')}">+</button></div></section>
