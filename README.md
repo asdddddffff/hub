@@ -32,6 +32,17 @@ Si cambia el número grande de Electron, hay que reinstalar la PC a mano: la app
 
 `node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) `colores.js` (colores e idioma en la PC) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`). `node pruebas/voz.js` prueba el botón Hablar y `node pruebas/idiomas.js` avisa si algún texto quedó sin traducir.
 
+`node pruebas/claude.js` (teléfono) y `xvfb-run -a node pruebas/claude-pc.js` (PC) prueban el chat contra una API de mentira.
+
+## Claude
+
+Opcional: sin clave, Hub funciona igual y no manda nada. `web/claude.js` tiene las instrucciones, las herramientas y la vuelta de cada mensaje; la pantalla está en `web/index.html`; `web/claude-sdk.js` es el SDK oficial empaquetado (licencia al lado) y se carga recién al usarlo.
+
+- La clave es de cada persona y de cada equipo. En la PC queda cifrada y solo la conoce `pc/main.js`; en el iPhone queda en la app. Nunca se sincroniza.
+- El cerebro y las charlas son datos como los demás: se sincronizan cifrados.
+- En la PC, cada archivo, programa o comando pide permiso con una ventana del sistema que la página no controla.
+- Cada mes tiene un tope de gasto estimado, que se cambia en la pantalla del chat.
+
 ## Dónde están los datos
 
 - PC: `%APPDATA%\Hub\datos.json`, y una copia por día de los últimos 14 días en `copias\`.

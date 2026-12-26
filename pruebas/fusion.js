@@ -12,6 +12,7 @@ x=c(b);y=c(b);x.plan[0].hecho={h:1};y.plan[0].hecho={};const b2=c(x);ok('desmarc
 x=c(b);y=c(b);x.plan.push({id:8,t:'x',hecho:{}});y.plan.push({id:9,t:'y',hecho:{}});ok('dos altas a la vez quedan las dos',f(b,x,y).plan.length==4);
 x=c(b);y=c(b);y.plan.unshift({id:0,t:'z',hecho:{}});x.plan[1].t='B';ok('respeta el orden del otro',f(b,x,y).plan.length==3);
 ok('misma copia importada en los dos no duplica',igual(f({plan:[]},c(b),c(b)),b));
+{const B={charlas:[{id:'c',f:1,m:[{id:'1',x:'a'}]}],gasto:{m:{p:1}}},P=c(B),I=c(B);P.charlas[0].m.push({id:'2',x:'pc'});P.gasto.m.p=2;I.charlas[0].m.push({id:'3',x:'cel'});I.gasto.m.i=5;const M=f(B,P,I);ok('charlas y gasto de los dos equipos se juntan',M.charlas[0].m.length==3&&M.gasto.m.p==2&&M.gasto.m.i==5)}
 /* azar: nada se pierde, y da lo mismo de los dos lados */
 let mal=0,z=1;const r=n=>(z=z*16807%2147483647)%n;for(let i=0;i<3000;i++){const B=[...Array(r(6))].map((_,i)=>({id:i,t:'t'})),muta=l=>{l=c(l);for(let k=r(4);k--;){const q=r(3);if(q==0)l.splice(r(l.length+1),0,{id:'n'+r(1e9),t:'n'});else if(q==1)l.splice(r(l.length||1),1);else if(l.length)l[r(l.length)].t='e'+r(1e9)}return l};
  const X=muta(B),Y=muta(B),M=f(B,X,Y),N=f(B,Y,X),id=l=>l.map(q=>q.id).sort().join();if(id(M)!=id(N))mal++;if(new Set(M.map(q=>q.id)).size!=M.length)mal++;for(const q of[...X,...Y])if(String(q.id)[0]=='n'&&!M.some(w=>w.id==q.id))mal++;const M2=f(M,M,M);if(!igual(M2,M))mal++}ok('3000 mezclas al azar',mal==0);

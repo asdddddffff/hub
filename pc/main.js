@@ -1,5 +1,5 @@
-const {app,BrowserWindow,ipcMain,protocol,net,Menu,nativeTheme,session,screen,shell,safeStorage}=require('electron');
-const fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),https=require('https'),{pathToFileURL}=require('url');
+const {app,BrowserWindow,ipcMain,protocol,net,Menu,nativeTheme,session,screen,shell,safeStorage,dialog}=require('electron');
+const fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),https=require('https'),{execFile}=require('child_process'),{pathToFileURL}=require('url');
 const DEV=fs.existsSync(path.join(__dirname,'web'))?__dirname:path.join(__dirname,'..'),WEB=path.join(DEV,'web');
 require(path.join(WEB,'version.js'));const V=globalThis.Version,HUB=globalThis.HUB;
 require('./sinc.js');const S=globalThis.Sinc;
@@ -58,6 +58,44 @@ ipcMain.on('nube-lee',e=>{let r='';if(mia(e))try{const o=JSON.parse(lee('nube.js
 ipcMain.on('nube-guarda',(e,s)=>{if(!mia(e))return;try{if(!s)fs.rmSync(F('nube.json'),{force:true});else escribe('nube.json',JSON.stringify(safeStorage.isEncryptionAvailable()?{c:safeStorage.encryptString(s).toString('base64')}:{p:s}))}catch(x){console.error(x)}});
 const PAG={datos:'https://github.com/new?name=hub-datos&visibility=private&description=Datos+cifrados+de+Hub',permiso:'https://github.com/settings/personal-access-tokens/new?name=Hub&description=Une+los+datos+de+Hub&expires_in=none&contents=write',descarga:HUB.sitio+'pc/Hub-PC.zip'};
 ipcMain.on('abre',(e,k)=>{if(mia(e)&&Object.hasOwn(PAG,k))shell.openExternal(PAG[k])});
+
+/* ---- Claude: la clave queda cifrada en esta PC y se agrega acá; la ventana nunca la vuelve a ver ---- */
+const CLA=process.env.HUB_CLAUDE||'https://api.anthropic.com',pedidos=new Map;
+const claveC=()=>{try{const o=JSON.parse(lee('claude.json'));return o.c?safeStorage.decryptString(Buffer.from(o.c,'base64')):o.p||''}catch{return''}};
+ipcMain.on('claude-tiene',e=>{e.returnValue=mia(e)&&!!claveC()});
+ipcMain.on('claude-clave',(e,s)=>{if(!mia(e))return;try{if(!s)fs.rmSync(F('claude.json'),{force:true});else if(/^sk-ant-[\w-]{20,300}$/.test(s))escribe('claude.json',JSON.stringify(safeStorage.isEncryptionAvailable()?{c:safeStorage.encryptString(s).toString('base64')}:{p:s}))}catch(x){console.error(x)}});
+ipcMain.on('claude-pide',(e,id,o)=>{if(!mia(e))return;const di=(...a)=>{if(!e.sender.isDestroyed())e.sender.send('claude',id,...a)},k=claveC();
+  if(!k||!/^(POST \/v1\/messages(\?beta=true)?|GET \/v1\/models\/[\w-]+)$/.test(o?.m+' '+o?.ruta))return di('error');
+  const c=o.cuerpo?Buffer.from(String(o.cuerpo)):null,cab={'User-Agent':'Hub','x-api-key':k};for(const h of['anthropic-version','anthropic-beta','content-type','accept'])if(o.cab?.[h])cab[h]=String(o.cab[h]).replace(/[^\x20-\x7e]/g,'');if(c)cab['Content-Length']=c.length;
+  const q=(CLA.startsWith('https:')?https:http).request(CLA+o.ruta,{method:o.m,headers:cab},r=>{di('cabeza',r.statusCode,Object.fromEntries(Object.entries(r.headers).filter(([h])=>/^(content-type|retry-after|x-should-retry|request-id)$/.test(h))));r.on('data',d=>di('trozo',new Uint8Array(d)));r.on('end',()=>{pedidos.delete(id);di('fin')});r.on('error',()=>{pedidos.delete(id);di('error')})});
+  q.setTimeout(180000,()=>q.destroy(Error('tarde')));q.on('error',()=>{pedidos.delete(id);di('error')});pedidos.set(id,q);q.end(c)});
+ipcMain.on('claude-corta',(e,id)=>{if(mia(e)){pedidos.get(id)?.destroy();pedidos.delete(id)}});
+ipcMain.on('abre-url',(e,u)=>{if(mia(e)&&/^(https:\/\/|mailto:|tel:|sms:|whatsapp:)/i.test(u)&&u.length<8000)shell.openExternal(u).catch(()=>{})});
+
+/* lo que Claude hace en esta PC: siempre pregunta esta ventana de Windows, que la página no puede tocar */
+const TX={es:{si:'Permitir',no:'No',ver:'Claude quiere ver qué hay en esta carpeta:',leer:'Claude quiere leer este archivo:',crea:'Claude quiere crear este archivo:',pisa:'Claude quiere reemplazar este archivo (se guarda una copia):',abrir:'Claude quiere abrir:',cmd:'Claude quiere ejecutar este comando en tu PC:',para:'Para qué: ',ojo:'Aceptá solo si entendés qué hace y se lo pediste.',env:'Lo que lea se manda a Anthropic para poder contestarte.',rec:'No volver a preguntar por esta carpeta hasta cerrar Hub',nego:'La persona no dio permiso.'},
+en:{si:'Allow',no:'No',ver:'Claude wants to see what is in this folder:',leer:'Claude wants to read this file:',crea:'Claude wants to create this file:',pisa:'Claude wants to replace this file (a copy is kept):',abrir:'Claude wants to open:',cmd:'Claude wants to run this command on your PC:',para:'What for: ',ojo:'Allow it only if you understand what it does and asked for it.',env:'What it reads is sent to Anthropic so it can answer you.',rec:'Don’t ask again for this folder until Hub closes',nego:'The person did not allow it.'},
+pt:{si:'Permitir',no:'Não',ver:'O Claude quer ver o que há nesta pasta:',leer:'O Claude quer ler este arquivo:',crea:'O Claude quer criar este arquivo:',pisa:'O Claude quer substituir este arquivo (uma cópia fica guardada):',abrir:'O Claude quer abrir:',cmd:'O Claude quer executar este comando no seu PC:',para:'Para quê: ',ojo:'Permita só se você entende o que faz e pediu isso.',env:'O que ele ler é enviado à Anthropic para poder responder.',rec:'Não perguntar de novo por esta pasta até fechar o Hub',nego:'A pessoa não deu permissão.'}};
+const libres=new Set,PRIV=/[\\/](\.ssh|\.aws|\.gnupg|\.config|AppData|Library)([\\/]|$)/i;
+const dentro=(a,b)=>{const r=path.relative(b,a);return!r||!r.startsWith('..')&&!path.isAbsolute(r)};
+function ruta(x){x=String(x).trim().replace(/^~(?=$|[\\/])/,()=>os.homedir());if(/[\0\r\n]/.test(x)||/^[\\/]{2}/.test(x)||!path.isAbsolute(x))throw Error('Hace falta la ruta completa, o una que empiece con ~');x=path.resolve(x);
+  let r=x,cola='';while(!fs.existsSync(r)&&path.dirname(r)!=r){cola=path.join(path.basename(r),cola);r=path.dirname(r)}r=path.join(fs.realpathSync(r),cola); /* sigue los accesos directos para mostrar el lugar verdadero */
+  if(dentro(r,fs.realpathSync(dir())))throw Error('Esa carpeta es de Hub y no se puede tocar');return r}
+async function permiso(msg,det,carpeta){const t=TX[asp.idi]||TX.es,rec=carpeta&&!PRIV.test(carpeta)&&carpeta!=os.homedir()&&path.dirname(carpeta)!=carpeta;
+  if(rec&&[...libres].some(l=>dentro(carpeta,l)))return;if(!win)throw Error(t.nego);
+  const r=await dialog.showMessageBox(win,{type:'question',title:'Hub',message:t[msg],detail:det,buttons:[t.no,t.si],defaultId:0,cancelId:0,noLink:true,...(rec?{checkboxLabel:t.rec}:{})});
+  if(r.response!=1)throw Error(t.nego);if(rec&&r.checkboxChecked)libres.add(carpeta)}
+const HACE={
+  async pc_ver_carpeta({ruta:x}){const r=ruta(x),t=TX[asp.idi];await permiso('ver',r+'\n\n'+t.env,r);const l=fs.readdirSync(r,{withFileTypes:true});return{carpeta:r,cantidad:l.length,archivos:l.slice(0,300).map(f=>{let k=null,d='';try{const s=fs.statSync(path.join(r,f.name));k=s.size;d=s.mtime.toISOString().slice(0,10)}catch{}return f.isDirectory()?f.name+path.sep:`${f.name} (${k} bytes, ${d})`})}},
+  async pc_leer({ruta:x}){const r=ruta(x),s=fs.statSync(r);if(!s.isFile())throw Error('No es un archivo');if(s.size>4e5)throw Error('Es muy grande para leerlo');await permiso('leer',r+'\n\n'+TX[asp.idi].env,PRIV.test(r)?null:path.dirname(r));const b=fs.readFileSync(r);if(b.includes(0))throw Error('No es un archivo de texto');return b.toString()},
+  async pc_escribir({ruta:x,contenido:c}){const r=ruta(x),hay=fs.existsSync(r);if(hay&&!fs.statSync(r).isFile())throw Error('Ahí hay una carpeta');await permiso(hay?'pisa':'crea',r+'\n\n'+(c.length>700?c.slice(0,700)+`\n… (+${c.length-700})`:c));
+    let copia;if(hay){fs.mkdirSync(F('respaldo-claude'),{recursive:true});copia=F(`respaldo-claude/${Date.now()}-${path.basename(r)}`);fs.copyFileSync(r,copia)}fs.mkdirSync(path.dirname(r),{recursive:true});fs.writeFileSync(r,c);return{guardado:r,...(copia?{copia_anterior:copia}:{})}},
+  async pc_abrir({ruta:x}){const r=ruta(x);if(!fs.existsSync(r))throw Error('No existe: '+r);await permiso('abrir',r);const e=await shell.openPath(r);if(e)throw Error(e);return'Abierto'},
+  async pc_comando({comando:c,para_que:p}){c=c.replace(/\r/g,'');if(c.length>1500||c.split('\n').length>25||/[^\x20-\x7e\n\t\u00a1-\u024f]/.test(c))throw Error('El comando es muy largo o tiene letras raras: hacelo en partes más cortas');
+    await permiso('cmd',c+'\n\n'+TX[asp.idi].para+p.replace(/\s+/g,' ').slice(0,200)+'\n'+TX[asp.idi].ojo);const w=process.platform=='win32';
+    return new Promise(ok=>execFile(w?'powershell.exe':'/bin/sh',w?['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from('$ProgressPreference="SilentlyContinue";[Console]::OutputEncoding=[Text.Encoding]::UTF8;'+c,'utf16le').toString('base64')]:['-c',c],{cwd:os.homedir(),timeout:120000,maxBuffer:2e6,windowsHide:true},(e,a,b)=>ok({codigo:e?e.killed?'cortado a los 2 minutos':e.code??1:0,salida:String(a).slice(0,20000),...(b?{errores:String(b).slice(0,4000)}:{})})))}};
+let turno=Promise.resolve();
+ipcMain.handle('pc-hace',(e,n,x)=>{if(!mia(e)||!Object.hasOwn(HACE,n))return{e:'No se puede'};const p=turno.then(()=>HACE[n](x)).then(r=>({r}),x=>({e:x.code=='ENOENT'?'No existe':String(x.message)}));turno=p;return p});
 
 /* ---- versiones nuevas: se bajan aparte, se comprueban y se usan al reabrir ---- */
 let nov={estado:''},buscando=false;
