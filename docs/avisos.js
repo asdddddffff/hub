@@ -1,5 +1,5 @@
 /* Recordatorios: a qué hora suena cada vez y qué dice el aviso. Lo usan la ventana, la PC (main.js) y el iPhone (Scriptable).
-   r = {id,t,veces,cada (minutos),desde 'HH:MM',dias (null = todos),cel,pc,fijo,bot,act,crea,f,hecho:{día:{vez:±momento}}}
+   r = {id,t,veces,cada (minutos),desde 'HH:MM',dias (null = todos),cel,pc,fijo,bot,botT (texto propio del botón),act,crea,f,hecho:{día:{vez:±momento}}}
    Un momento positivo es "hecho"; negativo es "desmarcado". Gana el más nuevo, venga del equipo que venga. */
 (raiz => {
   const dos = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
@@ -11,12 +11,13 @@
     pt: { tome: 'Já tomei', hice: 'Já fiz', cumplo: 'Estou cumprindo', luego: 'Em 10 minutos', una: 'É o único de hoje.', de: '{0} de {1}.', lleva: 'Hoje você já marcou {0}.', sigue: 'O Hub continua aberto aqui para avisar você.', abrir: 'Abrir o Hub', salir: 'Sair', fin: 'Os avisos estão acabando', finT: 'Toque aqui para o Hub colocar os dos próximos dias.', cerrar: 'Fechar' },
   };
   const tx = (idi, k, ...v) => (TX[idi] || TX.es)[k].replace(/\{(\d)\}/g, (_, i) => v[i]);
+  const boton = (r, idi) => r.botT || tx(idi, r.bot);
   const entra = r => (r.veces - 1) * r.cada < 1440;
   const sano = r => {
     const n = (v, a, b, x) => Number.isFinite(+v) && v !== '' && v != null ? Math.min(b, Math.max(a, Math.round(+v))) : x;
     r.t = String(r.t || ''); r.veces = n(r.veces, 1, 24, 1); r.cada = n(r.cada, 5, 1439, 60); if (!entra(r)) r.veces = Math.floor(1439 / r.cada) + 1;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.desde)) r.desde = '09:00';
-    r.dias = Array.isArray(r.dias) && r.dias.length && r.dias.length < 7 ? r.dias : null; if (!/^(tome|hice|cumplo)$/.test(r.bot)) r.bot = 'hice';
+    r.dias = Array.isArray(r.dias) && r.dias.length && r.dias.length < 7 ? r.dias : null; if (!/^(tome|hice|cumplo)$/.test(r.bot)) r.bot = 'hice'; r.botT = String(r.botT || '').trim().slice(0, 24);
     r.act = r.act !== false; r.crea ||= iso(new Date()); r.f ||= 0; if (!r.hecho || typeof r.hecho != 'object') r.hecho = {}; return r;
   };
   /* las veces que pasan de medianoche siguen siendo del día en que empezó */
@@ -40,7 +41,7 @@
   const INSISTE = [5, 10, 15, 20, 30, 45, 60];
   function programa(recs, ya = new Date(), idi = 'es') {
     const l = recs.filter(r => r.act && r.cel), todas = l.flatMap(r => proximas(r, ya).map(q => ({ r, q }))).sort((a, b) => a.q.x - b.q.x), fijos = l.some(r => r.fijo), base = todas.slice(0, fijos ? 38 : 58), s = [];
-    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi), en: +x, bot: tx(idi, r.bot) });
+    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi), en: +x, bot: boton(r, idi) });
     for (const o of base) s.push(aviso(o, o.q.x, 0));
     let quedan = 20; const ahora = l.filter(r => r.fijo).map(r => ({ r, q: vigente(r, ya) })).filter(o => o.q);
     for (const o of [...ahora, ...base.filter(o => o.r.fijo)]) {
@@ -51,5 +52,5 @@
     const u = base[base.length - 1]; if (u) s.push({ id: 'hub|fin', k: '', r: 'fin', t: tx(idi, 'fin'), x: tx(idi, 'finT'), en: +u.q.x + 6e4, bot: '' });
     return s;
   }
-  raiz.Avisos = { FIJO, LUEGO, TX, tx, iso, mas, sano, entra, tomas, toca, hecha, llevas, pone, parte, vigente, proximas, cuerpo, programa };
+  raiz.Avisos = { FIJO, LUEGO, TX, tx, boton, iso, mas, sano, entra, tomas, toca, hecha, llevas, pone, parte, vigente, proximas, cuerpo, programa };
 })(globalThis);

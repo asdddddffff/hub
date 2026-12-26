@@ -3,7 +3,7 @@
 const MODELO='claude-sonnet-5-6',PRECIO={in:2,out:10,lee:.1,guarda:2.5,busca:.01}; /* dólares por millón; busca, por búsqueda */
 const T=(name,description,p,required=[])=>({name,description,eager_input_streaming:true,input_schema:{type:'object',properties:p,required}});
 const s=(d,x)=>({type:'string',description:d,...x}),n=d=>({type:'number',description:d}),b=d=>({type:'boolean',description:d}),dias={type:'array',items:{type:'integer',minimum:0,maximum:6},description:'Días en que se repite: 0 domingo a 6 sábado'};
-const RECO={veces:n('Veces por día de un recordatorio, 1 a 24'),cada_minutos:n('Minutos entre una vez y otra de un recordatorio, 5 o más'),permanente:b('true si el recordatorio queda hasta que lo marque')};
+const RECO={veces:n('Veces por día de un recordatorio, 1 a 24'),cada_minutos:n('Minutos entre una vez y otra de un recordatorio, 5 o más'),boton:s('Qué dice el botón del aviso para marcarlo, hasta 24 letras'),permanente:b('true si el recordatorio queda hasta que lo marque')};
 const TIPOS=['plan','lista','habito','racha','meta','paso','rama','idea','nota','recordatorio'];
 const HUB=[
 T('ver_hub','Lee una parte de Hub, con los id que hacen falta para cambiar o borrar. Usala antes de responder sobre datos de la persona. anio trae el resumen de todo el año de desde.',{seccion:s('Qué leer',{enum:['plan','lista','habitos','rachas','metas','ideas','notas','rueda','dias','anio','recordatorios']}),desde:s('AAAA-MM-DD, para plan y dias. Si falta, hoy'),hasta:s('AAAA-MM-DD, para plan y dias. Si falta, una semana después de desde'),buscar:s('Palabras a buscar en ideas, notas y lista')},['seccion']),

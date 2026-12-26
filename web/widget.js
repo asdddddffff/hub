@@ -113,12 +113,12 @@ async function manda(c, cuantos) {
 /* se tocó un aviso o uno de sus botones */
 async function responde(S, k, que) {
   const p = AV.parte(k), r = p && (S.recs || []).map(AV.sano).find(x => x.id == p.id); if (!r) return false;
-  if (que == 'ver') { const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(conMarcas(S).find(x => x.id == p.id), { d: p.d, i: p.i }, idi); a.addAction(AV.tx(idi, r.bot)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
+  if (que == 'ver') { const q = AV.tomas(r, p.d)[p.i], a = new Alert(); a.title = r.t; a.message = (q ? q.h + '\n' : '') + AV.cuerpo(conMarcas(S).find(x => x.id == p.id), { d: p.d, i: p.i }, idi); a.addAction(AV.boton(r, idi)); a.addAction(AV.tx(idi, 'luego')); a.addCancelAction(AV.tx(idi, 'cerrar')); que = ['hecho', 'luego'][await a.presentAlert()]; }
   if (!que) return true;
   const suyos = l => l.filter(n => n.identifier.startsWith('hub|') && (n.userInfo || {}).k == k).map(n => n.identifier), pen = suyos(await Notification.allPending()), ent = suyos(await Notification.allDelivered());
   if (pen.length && que == 'hecho') await Notification.removePending(pen); if (ent.length) await Notification.removeDelivered(ent);
   if (que == 'hecho') { const g = leeM(); g.m = junta(g.m, { [k]: Date.now() }); g.falta = 1; guardaM(g); }
-  else await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.tx(idi, r.bot), en: Date.now() + AV.LUEGO }, 'luego');
+  else await avisa({ id: `hub|${k}|luego`, k, r: r.id, t: r.t, x: AV.cuerpo(r, { d: p.d, i: p.i }, idi), bot: AV.boton(r, idi), en: Date.now() + AV.LUEGO }, 'luego');
   return true;
 }
 function resumen(S, d = new Date()) {
