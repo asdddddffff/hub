@@ -30,7 +30,7 @@ Si cambia el número grande de Electron, hay que reinstalar la PC a mano: la app
 
 ## Pruebas
 
-`node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) `colores.js` (colores e idioma en la PC) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`). `node pruebas/anio.js` prueba «Tu año», `node pruebas/clima.js` la temperatura, `node pruebas/accesos.js` prueba los accesos directos de Windows, `node pruebas/voz.js` prueba el botón Hablar y `node pruebas/idiomas.js` avisa si algún texto quedó sin traducir.
+`node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) `colores.js` (colores e idioma en la PC) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`). `node pruebas/anio.js` prueba «Tu año», `node pruebas/clima.js` la temperatura, `node pruebas/widget.js` el widget del iPhone (`web/widget.js`, para Scriptable), `node pruebas/accesos.js` prueba los accesos directos de Windows, `node pruebas/voz.js` prueba el botón Hablar y `node pruebas/idiomas.js` avisa si algún texto quedó sin traducir.
 
 `node pruebas/claude.js` (teléfono) y `xvfb-run -a node pruebas/claude-pc.js` (PC) prueban el chat contra una API de mentira.
 
