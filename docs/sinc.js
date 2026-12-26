@@ -33,7 +33,9 @@ const huella=async s=>[...new Uint8Array(await C.subtle.digest('SHA-256',te.enco
 const pasa=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
 const nuevaLlave=()=>b64(C.getRandomValues(new Uint8Array(32))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const llaveDe=k=>C.subtle.importKey('raw',de64(k.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['encrypt','decrypt']);
-const empacar=async(k,o)=>{const z=await pasa(te.encode(JSON.stringify(o)),new CompressionStream('deflate-raw')),iv=C.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await C.subtle.encrypt({name:'AES-GCM',iv},await llaveDe(k),z)),r=new Uint8Array(12+d.length);r.set(iv);r.set(d,12);return b64(r)};
-const desempacar=async(k,s)=>{const r=de64(s.replace(/\s/g,'')),z=new Uint8Array(await C.subtle.decrypt({name:'AES-GCM',iv:r.subarray(0,12)},await llaveDe(k),r.subarray(12)));return JSON.parse(td.decode(await pasa(z,new DecompressionStream('deflate-raw'))))};
-raiz.Sinc={PUERTO,orden,igual,fusion,codigo,limpio,clave,cifrar,abrir,huella,nuevaLlave,empacar,desempacar};
+/* GitHub puede confundir un archivo binario con texto UTF-16 y devolverlo cambiado: por eso va escrito en base64, con esta marca adelante */
+const MARCA='HUB1:',enTexto=s=>{try{return atob(String(s).replace(/\s/g,'').slice(0,8)).startsWith(MARCA)}catch{return false}};
+const empacar=async(k,o)=>{const z=await pasa(te.encode(JSON.stringify(o)),new CompressionStream('deflate-raw')),iv=C.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await C.subtle.encrypt({name:'AES-GCM',iv},await llaveDe(k),z)),r=new Uint8Array(12+d.length);r.set(iv);r.set(d,12);return btoa(MARCA+b64(r))};
+const desempacar=async(k,s)=>{s=s.replace(/\s/g,'');const r=de64(enTexto(s)?atob(s).slice(MARCA.length):s),z=new Uint8Array(await C.subtle.decrypt({name:'AES-GCM',iv:r.subarray(0,12)},await llaveDe(k),r.subarray(12)));return JSON.parse(td.decode(await pasa(z,new DecompressionStream('deflate-raw'))))};
+raiz.Sinc={PUERTO,orden,igual,fusion,codigo,limpio,clave,cifrar,abrir,huella,nuevaLlave,empacar,desempacar,enTexto};
 })(globalThis);

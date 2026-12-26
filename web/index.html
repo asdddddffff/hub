@@ -261,12 +261,12 @@ async function gh(c,m,ruta,cuerpo,et){let r;try{
 const prontoN=ms=>{if(!nu)return;clearTimeout(tN);tN=setTimeout(sincNube,ms)};
 let malas=0;
 async function sincNube(){if(!nu||nuC)return;nuC=true;const c=nu,ruta=`/repos/${c.due}/${LUGAR}/contents/hub.txt`;let otra=15000;
-  try{const r=await gh(c,'GET',ruta,null,c.pisa||c.pend?'':c.et);let suyo=c.base,n=c.n||0,sha=c.sha,et=c.et,base=c.base;
+  try{const r=await gh(c,'GET',ruta,null,c.pisa||c.pend?'':c.et);let suyo=c.base,n=c.n||0,sha=c.sha,et=c.et,base=c.base,rehace=false;
     if(r.s==200){if(c.vieja&&r.j.sha==c.vieja)throw Error('luego'); /* GitHub todavía muestra lo que esta PC ya reemplazó */
-      sha=r.j.sha;et=r.et;if(!c.pisa){let o;try{o=await Sinc.desempacar(c.k,r.j.content)}catch{throw Error('llave')}if(o.n<n)throw Error('luego');n=o.n;suyo=sano(o.s);if(c.pend&&o.id==c.pend.id)base=c.pend.m}else suyo=null}
+      sha=r.j.sha;et=r.et;if(!c.pisa){rehace=!Sinc.enTexto(r.j.content);if(c.base&&!c.pend&&r.j.sha==c.sha){/* es lo último que subió o leyó este equipo */}else{let o;try{o=await Sinc.desempacar(c.k,r.j.content)}catch{throw Error('llave')}if(o.n<n)throw Error('luego');n=o.n;suyo=sano(o.s);if(c.pend&&o.id==c.pend.id)base=c.pend.m}}else suyo=null}
     else if(r.s==404){sha=undefined;suyo=null}else if(r.s!=304)throw Error('lugar');
     const mio=copiaDe(S),m=suyo?sano(copiaDe(Sinc.fusion(base||vacio(),mio,suyo))):mio;
-    if(!suyo||!Sinc.igual(m,suyo)){const id=uid();c.pend={id,m};nuG(); /* si se corta justo al mandar, así reconoce su propio envío */
+    if(!suyo||rehace||!Sinc.igual(m,suyo)){const id=uid();c.pend={id,m};nuG(); /* si se corta justo al mandar, así reconoce su propio envío */
       const p=await gh(c,'PUT',ruta,{message:'Hub',content:await Sinc.empacar(c.k,{n:n+1,id,s:m}),sha});if(p.s==409||p.s==422)throw Error('luego');if(p.s==403)throw Error('escribir');if(p.s!=200&&p.s!=201)throw Error('lugar');n++;if(c.pisa)c.vieja=sha;sha=p.j.content.sha;et='';ultPut=Date.now()}
     while(!libre())await new Promise(k=>setTimeout(k,400));
     if(nu!==c)return;

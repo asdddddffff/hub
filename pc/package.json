@@ -1,7 +1,7 @@
 {
   "name": "hub",
   "productName": "Hub",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Hub, planificador personal",
   "author": "Hub",
   "private": true,
