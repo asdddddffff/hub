@@ -2,7 +2,7 @@
 const {_electron,chromium,devices}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path');
 const w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,c)=>{console.log(c?'ok   ':'FALLA',n);if(!c)process.exitCode=1},listo=async(f,t=12000)=>{for(const i=Date.now();Date.now()-i<t;await w(150))if(await f().catch(()=>0))return true;return false};
 const R=path.join(__dirname,'..'),EL=R+'/pc/node_modules/electron/dist/electron',D=fs.mkdtempSync(os.tmpdir()+'/hub-');
-(async()=>{const g=await require('./github.js')(()=>R+'/docs');
+require('../web/sinc.js');(async()=>{const g=await require('./github.js')(()=>R+'/docs');
 const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no-sandbox','--lang=es',process.env.HUB_APP||R+'/pc'],env:{...process.env,HUB_DATOS:D,HUB_API:g.url,HUB_SITIO:g.url+'/hub/'}}),p=await a.firstWindow();p.on('pageerror',e=>console.log('ERROR PC',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log('consola PC',m.text()));await p.waitForSelector('.he');return[a,p]};
 let[a,p]=await pc();const va=(q,h)=>q.evaluate(h=>{location.hash=h},h);
 await a.evaluate(({shell})=>{globalThis.abiertos=[];shell.openExternal=u=>{globalThis.abiertos.push(u)}});
@@ -39,5 +39,17 @@ await ya(m);ok('y sigue',await listo(async()=>agua(await S(m))==6));
 await va(m,'hoy');g.comeRespuesta=true;await m.click('[data-a=agua][data-n="1"]');await ya(m);await listo(async()=>!g.comeRespuesta);await w(600);await ya(m);await listo(async()=>/Última vez: recién\. $/.test(await m.textContent('#nube')));await ya(p);await listo(async()=>agua(await S(p))>=7);await w(500);ok('corte al guardar: cuenta una sola vez',agua(await S(p))==7&&agua(await S(m))==7);
 console.log('     reabriendo');await a.close();[a,p]=await pc();await va(p,'yo');ok('la PC reabre conectada',await listo(async()=>/Última vez/.test(await p.textContent('#nube'))));
 await p.click('[data-a=olvidarN]');await p.click('dialog .p.a');await w(200);ok('desconectar borra el permiso',!fs.existsSync(D+'/nube.json')&&await p.locator('#tok').count()==1);
-await p.fill('#tok',g.tok);await p.click('#ftok .p.a');await p.waitForSelector('dialog[open]');await p.click('dialog .p.a');ok('volver a conectar reemplaza',await listo(async()=>/Última vez/.test(await p.textContent('#nube'))));await ya(m);ok('el iPhone avisa que el código cambió',await listo(async()=>/código viejo/.test(await m.textContent('#nube'))));
+const nube=q=>q.textContent('#nube'),bien=q=>listo(async()=>/recién\.\s*$/.test(await nube(q)));
+// reconectar la PC conserva el código: el iPhone sigue andando
+await p.fill('#tok',g.tok);await p.click('#ftok .p.a');ok('reconectar la PC no pregunta ni cambia el código',await bien(p)&&!await p.locator('dialog[open]').count());await ya(m);ok('y el iPhone sigue conectado',await bien(m)&&!await m.locator('#llaveMal').count());
+// alguien subió con otro código
+const otro=async()=>{const k=Sinc.nuevaLlave();g.anterior=g.archivo;g.archivo={content:await Sinc.empacar(k,{n:99,id:'z',s:{}}),sha:'f'.repeat(40)}};
+await otro();await ya(p);ok('primero duda, sin alarmar',await listo(async()=>/Revisando/.test(await nube(p)))&&!await p.locator('#llaveMal').count());
+for(const q of[p,m])await q.evaluate(()=>{HUB.paso=.02});await ya(p);await ya(m);
+ok('la PC ofrece arreglarlo',await listo(async()=>await p.locator('#llaveMal [data-a=arreglaN]').count()==1,15000));ok('el iPhone pide el código ahí mismo',await listo(async()=>await m.locator('#llaveMal #codn').count()==1,15000));
+await p.screenshot({path:'/tmp/n-pc-3.png'});await m.screenshot({path:'/tmp/n-cel-4.png'});
+// arreglar mientras GitHub contesta con lo anterior
+const n1=g.puts;await p.click('[data-a=arreglaN]');await p.click('dialog .p.a');await listo(async()=>g.puts>n1);g.viejo=true;await ya(p);await w(1500);ok('la copia atrasada no se toma por código viejo',!/otro código|Revisando/.test(await nube(p))&&!await p.locator('#llaveMal').count());g.viejo=false;
+await ya(p);ok('la PC queda al día',await bien(p));await ya(m);ok('el iPhone vuelve con el mismo código',await bien(m)&&!await m.locator('#llaveMal').count());
+await m.click('[data-a=olvidarN]');await m.click('dialog .p.a');await m.fill('#codn',cod);await m.click('#fcod .p.a');ok('el código de antes sigue sirviendo',await bien(m));
 await a.close();await b.close();g.cierra()})().catch(e=>{console.log('ROTO',e.message.slice(0,600));process.exit(1)});

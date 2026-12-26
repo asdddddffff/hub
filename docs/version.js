@@ -1,2 +1,2 @@
 /* Número de versión y dirección de la página. Al cambiar "v", todos los equipos se actualizan solos. */
-globalThis.HUB={v:'1.2.0',sitio:'https://asdddddffff.github.io/hub/'};
+globalThis.HUB={v:'1.2.1',sitio:'https://asdddddffff.github.io/hub/'};
