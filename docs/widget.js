@@ -3,9 +3,9 @@
 // También pone los recordatorios como avisos del iPhone. Lo que marcás desde un aviso se guarda cifrado en un archivo aparte, sin tocar tus datos.
 const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas';
 const TX = {
-  es: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código es viejo. Copiá el de Hub otra vez.', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
-  en: { cual: '{0} · {1} of {2}', marcado: 'Marked · {1} of {2}', quita: 'Undo', prox: 'Next: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code is old. Copy the one in Hub again.', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
-  pt: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Desfazer', prox: 'Próximo: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código é antigo. Copie o do Hub de novo.', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
+  es: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código es viejo. Copiá el de Hub otra vez.', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
+  en: { cual: '{0} · {1} of {2}', marcado: 'Marked · {1} of {2}', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code is old. Copy the one in Hub again.', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
+  pt: { cual: '{0} · {1} de {2}', marcado: 'Marcado · {1} de {2}', quita: 'Desfazer', prox: 'Próximo: {0} {1}', man: 'Amanhã: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código é antigo. Copie o do Hub de novo.', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
 };
 const delEquipo = () => { const l = String(Device.language()).slice(0, 2); return TX[l] ? l : 'en'; };
 let idi = delEquipo();
@@ -127,10 +127,10 @@ async function responde(S, k, que) {
 }
 /* qué muestra el widget: lo que falta marcar, lo recién marcado (por si fue sin querer) y lo que viene en media hora */
 function dosis(S, ya = new Date()) {
-  const recs = conMarcas(S).filter(r => r.act), m = leeM().m, pon = (r, q, que) => ({ k: q.k, x: +q.x, t: r.t, h: q.h, n: q.i + 1, de: r.veces, bot: que == 'quita' ? t('quita') : AV.boton(r, idi), que }), orden = l => l.sort((a, b) => a.x - b.x);
-  const toca = orden(recs.map(r => ({ r, q: AV.vigente(r, ya) })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho')));
+  const recs = conMarcas(S).filter(r => r.act), m = leeM().m, pon = (r, q, que) => ({ k: q.k, man: q.d > AV.iso(ya), x: +q.x, t: r.t, h: q.h, n: q.i + 1, de: r.veces, bot: que == 'quita' ? t('quita') : AV.boton(r, idi), que }), orden = l => l.sort((a, b) => a.x - b.x);
+  const toca = orden(recs.map(r => ({ r, q: AV.vigente({ ...r, fijo: true }, ya) })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho'))); /* acá espera hasta 12 horas, aunque el aviso ya no suene */
   const recien = Object.keys(m).filter(k => m[k] > 0 && ya - m[k] < 15 * 6e4).sort((a, b) => m[b] - m[a]).map(k => { const p = AV.parte(k), r = recs.find(x => x.id == p.id), q = r && AV.tomas(r, p.d)[p.i]; return q && q.ok && pon(r, q, 'quita'); }).filter(Boolean);
-  const viene = orden(recs.map(r => ({ r, q: AV.proximas(r, ya, 1)[0] })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho')));
+  const viene = orden(recs.map(r => ({ r, q: AV.proximas(r, ya, 2)[0] })).filter(o => o.q).map(o => pon(o.r, o.q, 'hecho')));
   return { filas: [...toca, ...recien, ...viene.filter(o => o.x - ya < 30 * 6e4)], viene: viene[0] };
 }
 function resumen(S, d = new Date()) {
@@ -170,22 +170,23 @@ function arma(r, fam, S, error) {
   if (fam == 'accessoryRectangular') { linea(w, r.sig || t('nada'), Font.boldSystemFont(14)); linea(w, `${r.pc}% · ` + t('vasos', r.agua, r.metaAgua), Font.systemFont(13)); if (falta) linea(w, '○ ' + falta.t, Font.systemFont(13)); return w; }
   const co = /^#[0-9a-f]{6},#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(S.ajustes.tema) ? S.ajustes.tema.split(',') : ['#210E15', '#F5E7DA', '#FF7657'], [fon, tex, ace] = co.map(c => new Color(c)), tinta = (x, c = tex, o = 1) => { x.textColor = c; x.textOpacity = o; return x; };
   w.backgroundColor = fon; const fila = w.addStack(); fila.topAlignContent(); const iz = fila.addStack(); iz.layoutVertically(); const puede = typeof iz.setAction == 'function';
-  const grande = fam == 'large', filas = rec.filas.filter(o => puede || o.que == 'hecho').slice(0, grande ? 4 : 1), con = filas.length && !grande;
+  const grande = fam == 'large', filas = rec.filas.filter(o => puede || o.que == 'hecho').slice(0, grande ? 4 : 1), con = filas.length && !grande, prox = rec.viene && !filas.some(o => o.k == rec.viene.k) ? rec.viene : null, hoy = !r.sig && prox && !prox.man, justo = fam == 'small' && prox && !hoy; /* sin nada en el plan, lo que sigue es el recordatorio */
   const f = new DateFormatter(); f.locale = idi; f.dateFormat = 'EEE d MMM'; tinta(linea(iz, f.string(new Date()), Font.semiboldSystemFont(13)), tex, .8);
-  tinta(linea(iz, r.pc + '%', Font.blackSystemFont(con ? 28 : 40)), ace);
-  if (!con || fam != 'small') tinta(linea(iz, r.sig || t('nada'), Font.semiboldSystemFont(14), con ? 1 : 2));
-  if (!con) { iz.addSpacer(4); tinta(linea(iz, t('vasos', r.agua, r.metaAgua) + ' · ' + t('dormir', r.sueno ? num(r.sueno) : '–', r.metaSueno), Font.systemFont(12), 2), tex, .8); }
+  tinta(linea(iz, r.pc + '%', Font.blackSystemFont(con ? 28 : justo ? 30 : 40)), ace);
+  if (!con || fam != 'small') tinta(linea(iz, hoy ? prox.h + ' ' + prox.t : r.sig || t('nada'), Font.semiboldSystemFont(14), con || justo ? 1 : 2));
+  if (!con) { iz.addSpacer(4); tinta(linea(iz, t('vasos', r.agua, r.metaAgua) + ' · ' + t('dormir', r.sueno ? num(r.sueno) : '–', r.metaSueno), Font.systemFont(12), justo ? 1 : 2), tex, .8); }
+  if (fam == 'small') fila.addSpacer(); /* sin esto iOS lo centra */
   if (fam != 'small') { fila.addSpacer(16); const de = fila.addStack(); de.layoutVertically(); de.spacing = 5; if (r.total) tinta(linea(de, t('hechos', r.hechos, r.total), Font.semiboldSystemFont(13)), tex, .8); r.top.slice(0, grande ? 10 - 2 * filas.length : con ? 2 : 4).forEach(z => tinta(linea(de, (z.ok ? '● ' : '○ ') + z.t, Font.systemFont(14)), z.ok ? ace : tex)); fila.addSpacer(); }
   /* el botón corre el widget sin abrir la app (Scriptable 1.8). En una versión anterior abre Scriptable, marca y vuelve */
   const boton = (p, o) => {
-    const b = p.addStack(), q = o.que == 'quita', x = linea(b, o.bot, Font.semiboldSystemFont(13)); x.minimumScaleFactor = .6; b.setPadding(7, 12, 7, 12); b.cornerRadius = 11; b.backgroundColor = q ? new Color(co[1], .16) : ace; x.textColor = q ? tex : sobre(co);
+    const b = p.addStack(), q = o.que == 'quita', ancho = () => { if (fam == 'small') b.addSpacer(); }; ancho(); const x = linea(b, o.bot, Font.semiboldSystemFont(13)); ancho(); x.minimumScaleFactor = .6; b.setPadding(7, 12, 7, 12); b.cornerRadius = 11; b.backgroundColor = q ? new Color(co[1], .16) : ace; x.textColor = q ? tex : sobre(co);
     if (puede) b.setAction(o.bot + ': ' + o.t, { id: o.que + '!' + o.k }); else if (fam == 'small') w.url = enlace(o.k, 'ver'); else b.url = enlace(o.k, 'hecho');
   };
   for (const o of filas) {
     w.addSpacer(fam == 'small' ? 4 : 8); const l = w.addStack(), n = l.addStack(); n.layoutVertically(); if (fam == 'small') { l.layoutVertically(); l.spacing = 5; } else l.centerAlignContent();
     tinta(linea(n, o.t, Font.semiboldSystemFont(14)), tex); tinta(linea(n, t(o.que == 'quita' ? 'marcado' : 'cual', o.h, o.n, o.de), Font.systemFont(12)), tex, .8); if (fam != 'small') { l.addSpacer(8); l.addSpacer(); } boton(l, o);
   }
-  if (!filas.length && rec.viene && fam != 'small') { w.addSpacer(8); tinta(linea(w, t('prox', rec.viene.h, rec.viene.t), Font.systemFont(12)), tex, .8); }
+  if (!filas.length && prox && !hoy) { w.addSpacer(fam == 'small' ? 5 : 8); tinta(linea(w, t(prox.man ? 'man' : 'prox', prox.h, prox.t), Font.semiboldSystemFont(12), fam == 'small' ? 2 : 1), ace); }
   w.addSpacer(); return w;
 }
 
@@ -197,7 +198,7 @@ async function pide(aviso) {
 /* se actualiza solo: baja el widget nuevo de la misma página que Hub y lo guarda en su propio archivo; se usa desde la próxima vez */
 const SITIO = 'https://asdddddffff.github.io/hub/', VISTO = 'hub-visto';
 async function actualiza() {
-  if (Keychain.contains(VISTO) && Date.now() - Keychain.get(VISTO) < 6 * 36e5) return;
+  if (Keychain.contains(VISTO) && Date.now() - Keychain.get(VISTO) < (enWidget() ? 6 * 36e5 : 6e4)) return;
   const trae = async a => { const r = new Request(SITIO + a + '?' + Date.now()); r.timeoutInterval = 12; const s = await r.loadString(); if (r.response.statusCode != 200) throw Error('red'); return s; };
   const v = JSON.parse(await trae('pc/version.json')).v, p = x => x.split('.').map(Number), [a, b] = [p(v), p(HUB_W)], i = a.findIndex((x, j) => x != b[j]); Keychain.set(VISTO, String(Date.now()));
   if (i < 0 || !(a[i] > b[i])) return;
