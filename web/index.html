@@ -342,6 +342,9 @@ const nuT={red:'Sin internet. Se une solo cuando vuelva.',permiso:'GitHub ya no 
 const pintaNube=()=>{const e=$('#nube');if(e)e.textContent=!nu?'':(nu.ult?L('Última vez: {0}.',hace(nu.ult))+' ':nuF?'':L('Conectando…'))+(nuF?L(nuT[nuF]):'')};
 const conectaN=(c,msg)=>{nu=c;nuF='';malas=0;nuAb=PC?2:0;if(PC)LS.s('llave',c.k);unir='';qrV=false;tokT='';nuG();document.activeElement?.blur();pintar();toast(msg||'Conectado. Uniendo tus datos…');prontoN(0)};
 const conCodigo=t=>{const c=leeCod(t);if(!c){Mov.sacude($('#codn'));return toast('Ese código no está completo. Copialo de nuevo.')};if(!('CompressionStream'in window))return toast('Hace falta iOS 16.4 o más nuevo. Actualizá el iPhone y probá de nuevo.');conectaN(c)};
+/* no dejar copiar un código que no abre lo guardado: copia en el momento (el iPhone lo exige) y lo comprueba enseguida */
+const codMal=()=>pedir({titulo:'Ese código ya no sirve',campos:[],nota:PC?'Lo guardado en GitHub se subió con otro código. En esta pantalla tocá «Subir los de esta PC» y después volvé a conectar el iPhone.':'Lo guardado en GitHub se subió con otro código. En la PC abrí Hub, tocá Yo y «Conectar mi iPhone», y apuntale con la cámara. El código que copies ahí sirve para Hub y para Scriptable.',ok:'Entendido',al(){}});
+async function revisaCod(){const c=nu;for(let i=0;i<3;i++){if(i)await new Promise(k=>setTimeout(k,3000*(HUB.paso||1)));let r;try{r=await gh(c,'GET',`/repos/${c.due}/${LUGAR}/contents/hub.txt`,null,'')}catch{return}if(nu!==c||r.s!=200)return;try{await Sinc.desempacar(c.k,r.j.content);return}catch{}}codMal()}
 let probando=false;if(PC&&nu)LS.s('llave',nu.k); /* la PC recuerda su código: al reconectar, los otros equipos siguen andando */
 async function conToken(t){if(probando)return;probando=true;try{await conToken2(t)}finally{probando=false}}
 async function conToken2(t){t=t.trim();if(leeCod(t))return conCodigo(t);if(!/^(github_pat_|ghp_)\w{16,}$/.test(t))return toast('El permiso empieza con github_pat_');toast('Probando el permiso…');
@@ -628,7 +631,7 @@ document.addEventListener('submit',e=>{const i=e.target.id;if(i!='ftok'&&i!='fco
 document.addEventListener('input',e=>{if(e.target.id=='ck')ckT=e.target.value;if(e.target.id=='cmsg'&&!CSS.supports('field-sizing','content')){e.target.style.height='0';e.target.style.height=e.target.scrollHeight+2+'px'}if(e.target.id=='tok'||e.target.id=='codn')tokT=e.target.value});
 let ant='';
 Object.assign(A,{
-  abre:e=>PC.abre(e.id),verQr:()=>{qrV=!qrV;pintar()},verN:()=>{nuAb=nuAb?0:1;qrV=false;pintar();$('[data-a=verN]')?.focus()},copiaCod:()=>copiar(codN(),'Código copiado'),copiaUnir:()=>copiar(unir,'Código copiado. Ahora agregá Hub a inicio.'),usaUnir:()=>conCodigo(unir),
+  abre:e=>PC.abre(e.id),verQr:()=>{qrV=!qrV;pintar()},verN:()=>{nuAb=nuAb?0:1;qrV=false;pintar();$('[data-a=verN]')?.focus()},copiaCod:()=>{if(nuF=='llave')return codMal();copiar(codN(),'Código copiado');revisaCod()},copiaUnir:()=>copiar(unir,'Código copiado. Ahora agregá Hub a inicio.'),usaUnir:()=>conCodigo(unir),
   arreglaN:()=>pedir({titulo:'¿Reemplazar lo guardado en GitHub?',campos:[],ok:'Subir los de esta PC',al:()=>conectaN({k:nu.k,due:nu.due,tok:nu.tok,n:0,pisa:1},'Subiendo los datos de esta PC…')}),
   ahoraN:()=>{nuF='';$('#nube').textContent=L('Uniendo…');prontoN(0)},olvidarN:()=>pedir({titulo:'¿Desconectar este equipo?',campos:[],ok:'Desconectar',al:()=>{nu=null;clearTimeout(tN);nuG();pintar();toast('Desconectado. Tus datos quedan en este equipo.')}}),
   tema:e=>Mov.funde(()=>hacer(()=>{S.ajustes.tema=e.t},'Colores cambiados')),

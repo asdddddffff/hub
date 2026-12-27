@@ -49,9 +49,13 @@ await otro();await ya(p);ok('primero duda, sin alarmar',await listo(async()=>/Re
 for(const q of[p,m])await q.evaluate(()=>{HUB.paso=.02});await ya(p);await ya(m);
 ok('la PC ofrece arreglarlo',await listo(async()=>await p.locator('#llaveMal [data-a=arreglaN]').count()==1,15000));ok('el iPhone pide el código ahí mismo',await listo(async()=>await m.locator('#llaveMal #codn').count()==1,15000));
 await p.screenshot({path:'/tmp/n-pc-3.png'});await m.screenshot({path:'/tmp/n-cel-4.png'});
+const copia=q=>q.evaluate(()=>{HUB.paso=.02;const b=document.createElement('button');b.dataset.a='copiaCod';document.querySelector('#v').append(b);b.click();b.remove()});
+for(const[n,q]of[['PC',p],['iPhone',m]]){await copia(q);ok('no deja copiar un código que no sirve: '+n,await q.locator('dialog[open]').count()==1&&/ya no sirve/.test(await q.textContent('dialog[open]')));await q.click('dialog .p.a');await w(250)}
 // arreglar mientras GitHub contesta con lo anterior
 const n1=g.puts;await p.click('[data-a=arreglaN]');await p.click('dialog .p.a');await listo(async()=>g.puts>n1);g.viejo=true;await ya(p);await w(1500);ok('la copia atrasada no se toma por código viejo',!/otro código|Revisando/.test(await nube(p))&&!await p.locator('#llaveMal').count());g.viejo=false;
-await ya(p);ok('la PC queda al día',await bien(p));await ya(m);ok('el iPhone vuelve con el mismo código',await bien(m)&&!await m.locator('#llaveMal').count());
+await ya(p);ok('la PC queda al día',await bien(p));await ya(m);{await copia(m);await w(900);ok('un código bueno se copia sin molestar',!await m.locator('dialog[open]').count()&&await m.evaluate(()=>navigator.clipboard.readText())==cod);
+ const bueno=g.archivo;await otro();await copia(m);ok('si Hub todavía no se enteró, lo comprueba y avisa',await listo(async()=>/ya no sirve/.test(await m.textContent('dialog[open]')),6000));await m.click('dialog .p.a');g.archivo=bueno;await ya(m)}
+ok('el iPhone vuelve con el mismo código',await bien(m)&&!await m.locator('#llaveMal').count());
 // lo que subieron las versiones de antes (binario): GitHub lo devuelve cambiado; la PC lo reconoce por su huella y lo vuelve a subir
 await a.close();const N=JSON.parse(fs.readFileSync(D+'/nube.json')),nn=JSON.parse(N.p);g.archivo={content:atob(g.archivo.content).slice(5),sha:nn.sha};nn.et='';fs.writeFileSync(D+'/nube.json',JSON.stringify({p:JSON.stringify(nn)}));
 await ya(m);[a,p]=await pc();await va(p,'yo');ok('la PC rescata sola lo subido por la versión de antes',await listo(async()=>Buffer.from(g.archivo.content,'base64').toString().startsWith('HUB1:'))&&await bien(p)&&!await p.locator('#llaveMal').count());await ya(m);ok('y el iPhone se recupera sin poner el código',await bien(m)&&!await m.locator('#llaveMal').count());
