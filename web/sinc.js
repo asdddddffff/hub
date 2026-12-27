@@ -13,7 +13,9 @@ function fusion(base,a,b,k){
   if([a,b].every(l=>Array.isArray(l)&&(conId(l)||!l.length))&&(conId(a)||conId(b))){
     const m=l=>new Map((Array.isArray(l)?l:[]).filter(esObj).map(x=>[x.id,x])),B=m(base),X=m(a),Y=m(b),r=[],ya=new Set,
       va=id=>{if(ya.has(id))return;ya.add(id);const v=fusion(B.get(id),X.get(id),Y.get(id));if(v!==undefined)r.push(v)};
-    a.forEach((x,i)=>{va(x.id)});b.forEach((y,i)=>{if(ya.has(y.id))return;const prev=b[i-1]&&r.findIndex(z=>z.id==b[i-1].id),n=r.length;va(y.id);if(r.length>n){const z=r.pop();r.splice(prev===undefined?0:prev<0?r.length:prev+1,0,z)}});
+    /* el orden: el de quien lo cambió; si lo cambiaron los dos, el mío */
+    const en=l=>l.filter(x=>B.has(x.id)&&X.has(x.id)&&Y.has(x.id)).map(x=>x.id).join(),o=Array.isArray(base)?en(base):'',[p,q]=o&&en(a)==o&&en(b)!=o?[b,a]:[a,b];
+    p.forEach(x=>{va(x.id)});q.forEach((y,i)=>{if(ya.has(y.id))return;const prev=q[i-1]&&r.findIndex(z=>z.id==q[i-1].id),n=r.length;va(y.id);if(r.length>n){const z=r.pop();r.splice(prev===undefined?0:prev<0?r.length:prev+1,0,z)}});
     return r}
   if(Array.isArray(a)&&Array.isArray(b)&&a.length==b.length&&(a.length==8&&typeof a[0]=='number'||esObj(a[0])))return a.map((x,i)=>fusion(base?.[i],x,b[i]));
   if(esObj(a)&&esObj(b)){const o={},z=esObj(base)?base:{};for(const c of new Set([...Object.keys(a),...Object.keys(b)])){const v=fusion(z[c],a[c],b[c],c);if(v!==undefined)o[c]=v}return o}
