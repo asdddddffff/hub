@@ -32,7 +32,7 @@ Si cambia el número grande de Electron, hay que reinstalar la PC a mano: la app
 
 `node pruebas/fusion.js`, y con `xvfb-run -a node pruebas/…`: `enlace.js` (Android por WiFi), `nube.js` (iPhone y PC), `version.js` (actualización) `colores.js` (colores e idioma en la PC) y `safari.js` (motor WebKit, necesita `webkit2gtk-driver`). `node pruebas/anio.js` prueba «Tu año», `node pruebas/clima.js` la temperatura, `node pruebas/mov.js` y `node pruebas/mov2.js` el movimiento, `node pruebas/dias.js` la temperatura de otros días, `node pruebas/widget.js` el widget del iPhone (`web/widget.js`, para Scriptable), `node pruebas/boton.js` el botón del widget y que se actualice solo, `node pruebas/cuadros.js` los cuadros para completar y el tacho, `node pruebas/lugares.js` que los avisos no se queden sin lugar, `node pruebas/avisos.js` y `avisos-pc.js` los recordatorios (`web/avisos.js`), `node pruebas/accesos.js` prueba los accesos directos de Windows, `node pruebas/voz.js` prueba el botón Hablar y `node pruebas/idiomas.js` avisa si algún texto quedó sin traducir.
 
-`node pruebas/claude.js` (teléfono) y `xvfb-run -a node pruebas/claude-pc.js` (PC) prueban el chat contra una API de mentira.
+`node pruebas/listado.js` prueba «Hacer listado» (las cosas para hacer que Claude saca de las notas). `node pruebas/claude.js` (teléfono) y `xvfb-run -a node pruebas/claude-pc.js` (PC) prueban el chat contra una API de mentira.
 
 ## Claude
 
