@@ -33,9 +33,11 @@ const huella=async s=>[...new Uint8Array(await C.subtle.digest('SHA-256',te.enco
 const pasa=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
 const nuevaLlave=()=>b64(C.getRandomValues(new Uint8Array(32))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const llaveDe=k=>C.subtle.importKey('raw',de64(k.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['encrypt','decrypt']);
+/* cuatro letras que identifican la llave sin mostrarla, para comparar equipos (las calcula igual el widget) */
+const huellaLlave=async k=>{const q=await C.subtle.importKey('raw',de64(k.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-CTR',false,['encrypt']),r=new Uint8Array(await C.subtle.encrypt({name:'AES-CTR',counter:te.encode('huella de hub  1'),length:32},q,new Uint8Array(16)));return[r[0],r[1]].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()};
 /* GitHub puede confundir un archivo binario con texto UTF-16 y devolverlo cambiado: por eso va escrito en base64, con esta marca adelante */
 const MARCA='HUB1:',enTexto=s=>{try{return atob(String(s).replace(/\s/g,'').slice(0,8)).startsWith(MARCA)}catch{return false}};
 const empacar=async(k,o)=>{const z=await pasa(te.encode(JSON.stringify(o)),new CompressionStream('deflate-raw')),iv=C.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await C.subtle.encrypt({name:'AES-GCM',iv},await llaveDe(k),z)),r=new Uint8Array(12+d.length);r.set(iv);r.set(d,12);return btoa(MARCA+b64(r))};
 const desempacar=async(k,s)=>{s=s.replace(/\s/g,'');const r=de64(enTexto(s)?atob(s).slice(MARCA.length):s),z=new Uint8Array(await C.subtle.decrypt({name:'AES-GCM',iv:r.subarray(0,12)},await llaveDe(k),r.subarray(12)));return JSON.parse(td.decode(await pasa(z,new DecompressionStream('deflate-raw'))))};
-raiz.Sinc={PUERTO,orden,igual,fusion,codigo,limpio,clave,cifrar,abrir,huella,nuevaLlave,empacar,desempacar,enTexto};
+raiz.Sinc={PUERTO,orden,igual,fusion,codigo,limpio,clave,cifrar,abrir,huella,nuevaLlave,huellaLlave,empacar,desempacar,enTexto};
 })(globalThis);

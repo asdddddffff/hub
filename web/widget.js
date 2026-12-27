@@ -3,9 +3,9 @@
 // También pone los recordatorios como avisos del iPhone. Lo que marcás desde un aviso se guarda cifrado en un archivo aparte, sin tocar tus datos.
 const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas';
 const TX = {
-  es: { cual: '{0} · van {1} de {2}', marcado: 'Marcado · van {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código no abre lo que está guardado en GitHub. En Hub tocá Yo: si pide un código nuevo, sacalo de la PC. Si no, copialo otra vez y probá en un minuto.', llaw: 'Tocá acá para poner el código de nuevo', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
-  en: { cual: '{0} · {1} of {2} done', marcado: 'Marked · {1} of {2} done', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code does not open what is saved on GitHub. In Hub tap Me: if it asks for a new code, get it from the PC. If not, copy it again and try in a minute.', llaw: 'Tap here to enter the code again', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
-  pt: { cual: '{0} · {1} de {2} feitos', marcado: 'Marcado · {1} de {2} feitos', quita: 'Desfazer', prox: 'Próximo: {0} {1}', man: 'Amanhã: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código não abre o que está salvo no GitHub. No Hub toque em Eu: se pedir um código novo, pegue no PC. Se não, copie de novo e tente em um minuto.', llaw: 'Toque aqui para pôr o código de novo', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
+  es: { cual: '{0} · van {1} de {2}', marcado: 'Marcado · van {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código no abre lo que está guardado en GitHub. En Hub tocá Yo: si pide un código nuevo, sacalo de la PC. Si no, copialo otra vez y probá en un minuto.', llaw: 'Tocá acá para poner el código de nuevo', hue: 'Código del iPhone: {0}', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
+  en: { cual: '{0} · {1} of {2} done', marcado: 'Marked · {1} of {2} done', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code does not open what is saved on GitHub. In Hub tap Me: if it asks for a new code, get it from the PC. If not, copy it again and try in a minute.', llaw: 'Tap here to enter the code again', hue: 'iPhone code: {0}', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
+  pt: { cual: '{0} · {1} de {2} feitos', marcado: 'Marcado · {1} de {2} feitos', quita: 'Desfazer', prox: 'Próximo: {0} {1}', man: 'Amanhã: {0} {1}', dia: 'do dia', agua: 'água', sue: 'sono', nada: 'Nada mais por hoje', hechos: '{0} de {1} feitos', vasos: 'Água {0}/{1}', dormir: 'Sono {0}/{1}h', falta: 'Abra o Scriptable e toque em Hub', tit: 'Conectar com o Hub', msg: 'No Hub toque em Eu, Opções, Widget e «Copiar o código». Depois cole aqui.', ph: 'Cole o código', ok: 'Conectar', no: 'Cancelar', mal: 'Esse código não está completo. Copie de novo.', red: 'Sem internet. Tente de novo daqui a pouco.', per: 'O GitHub não aceita mais este código. Copie o do Hub de novo.', lla: 'Este código não abre o que está salvo no GitHub. No Hub toque em Eu: se pedir um código novo, pegue no PC. Se não, copie de novo e tente em um minuto.', llaw: 'Toque aqui para pôr o código de novo', hue: 'Código do iPhone: {0}', bien: 'Pronto', bienm: 'Agora adicione o Scriptable à tela bloqueada ou de início, toque no quadro e escolha Hub.' },
 };
 const delEquipo = () => { const l = String(Device.language()).slice(0, 2); return TX[l] ? l : 'en'; };
 let idi = delEquipo();
@@ -32,6 +32,10 @@ function descifra(k, d) {
   for (let i = 0, c = 2; i < n; i += 16, c++) { e[12] = c >>> 24; e[13] = c >>> 16; e[14] = c >>> 8; e[15] = c; bloque(w, e, s); for (let j = 0; j < 16 && i + j < n; j++) r[i + j] = d[12 + i + j] ^ s[j]; }
   return r;
 }
+/* cuatro letras que identifican la llave sin mostrarla: las mismas que dice Hub en Yo. Sirven para comparar equipos */
+function huella(k) { const s = new Uint8Array(16); bloque(claves(k), Uint8Array.from('huella de hub  1'.split('').map(x => x.charCodeAt(0))), s); return [s[0], s[1]].map(n => (n < 16 ? '0' : '') + n.toString(16)).join('').toUpperCase(); }
+/* ¿la firma coincide? Si coincide, la llave es la correcta y la falla es otra */
+const firmaBien = (k, d) => { const n = d.length - 16, r = gcm(k, descifra(k, d), d.slice(0, 12)); for (let i = n; i < d.length; i++) if (r[i] != d[i]) return false; return true; };
 /* cerrar un paquete: deflate sin comprimir, AES y la firma GCM. La firma multiplica en GF(2^128) */
 function gcm(k, d, iv) {
   const w = claves(k), e = new Uint8Array(16), s = new Uint8Array(16), n = d.length, r = new Uint8Array(n + 28); r.set(iv); e.set(iv);
@@ -66,7 +70,7 @@ function infla(d) {
 const parte = c => { const m = String(c).trim().match(/H1\.([\w-]{43})\.([A-Za-z0-9-]{1,39})\.(\w{20,255})$/); return m && { k: m[1], due: m[2], tok: m[3] }; };
 const dos = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
 const llaveDe = c => Data.fromBase64String(c.k.replace(/-/g, '+').replace(/_/g, '/') + '=').getBytes();
-let espera = 12;
+let espera = 12, detalle = '';
 async function pedido(c, archivo, cuerpo) {
   const r = new Request(`https://api.github.com/repos/${c.due}/hub-datos/contents/${archivo}`); r.timeoutInterval = espera;
   r.headers = { Authorization: 'Bearer ' + c.tok, Accept: archivo == 'hub.txt' ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'User-Agent': 'Hub', 'Cache-Control': 'no-cache' };
@@ -82,7 +86,8 @@ async function baja(c, veces = 2) {
 }
 async function baja1(c) {
   const { q, t: s } = await pedido(c, 'hub.txt'); if (q == 401 || q == 403 || q == 404) throw Error('per'); if (q != 200) throw Error('red');
-  try { const o = abre(c, s); return o.s || o.S || o; } catch (e) { throw Error('lla'); }
+  try { const o = abre(c, s); detalle = ''; return o.s || o.S || o; }
+  catch (e) { detalle = huella(llaveDe(c)) + ' / '; try { detalle += firmaBien(llaveDe(c), Uint8Array.from(Data.fromBase64String(s.replace(/\s/g, '').slice(5)).getBytes())) ? 'L ' + (e.message || e) : 'K'; } catch (e2) { detalle += 'D ' + s.length + ' ' + s.slice(0, 5); } throw Error('lla'); }
 }
 
 /* ---- recordatorios ---- */
@@ -241,7 +246,7 @@ async function principal() {
   let c = Keychain.contains(LLAVE) ? Keychain.get(LLAVE) : '', S = null, error = '';
   const usa = o => { S = o; if (TX[S.ajustes.idioma]) idi = S.ajustes.idioma; };
   for (let nuevo = false; ;) {
-    if (!c && !enWidget() && config.runsInApp !== false) { c = await pide(error && t(error)); if (!c) return; nuevo = true; }
+    if (!c && !enWidget() && config.runsInApp !== false) { c = await pide(error && t(error) + (error == 'lla' && detalle ? '\n\n' + t('hue', detalle) : '')); if (!c) return; nuevo = true; }
     if (!c) break;
     try { usa(await baja(parte(c))); Keychain.set(LLAVE, c); try { Keychain.set(GUARDADO, JSON.stringify(poda(S))); } catch (e) {} if (nuevo) { const a = new Alert(); a.title = t('bien'); a.message = t('bienm'); a.addAction('OK'); await a.presentAlert(); } break; }
     catch (e) { error = TX.es[e.message] ? e.message : 'red'; if (error == 'lla' && !enWidget()) try { await actualiza(); } catch (e2) {} if (error == 'red' || enWidget()) { if (error == 'red' && Keychain.contains(GUARDADO)) usa(JSON.parse(Keychain.get(GUARDADO))); break; } c = ''; }
