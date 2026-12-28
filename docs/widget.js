@@ -1,7 +1,7 @@
 // Hub en la pantalla de bloqueo y de inicio del iPhone, con la app Scriptable.
 // Baja tus datos cifrados de tu GitHub privado y los abre acá, en el iPhone. El código queda en el llavero del iPhone.
 // También pone los recordatorios como avisos del iPhone. Lo que marcás desde un aviso se guarda cifrado en un archivo aparte, sin tocar tus datos.
-const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas', SIGUE = 'hub-sigue';
+const LLAVE = 'hub-codigo', GUARDADO = 'hub-ultimo', MARCAS = 'hub-marcas', SIGUE = 'hub-sigue', VIVO = 'hub-vivo';
 const TX = {
   es: { cual: '{0} · van {1} de {2}', marcado: 'Marcado · van {1} de {2}', quita: 'Deshacer', prox: 'Próximo: {0} {1}', man: 'Mañana: {0} {1}', dia: 'del día', agua: 'agua', sue: 'sueño', nada: 'Nada más por hoy', hechos: '{0} de {1} hechos', vasos: 'Agua {0}/{1}', dormir: 'Sueño {0}/{1}h', falta: 'Abrí Scriptable y tocá Hub', tit: 'Conectar con Hub', msg: 'En Hub tocá Yo, Opciones, Widget y «Copiar el código». Después pegalo acá.', ph: 'Pegá el código', ok: 'Conectar', no: 'Cancelar', mal: 'Ese código no está completo. Copialo de nuevo.', red: 'No hay internet. Probá de nuevo en un rato.', per: 'GitHub ya no acepta este código. Copiá el de Hub otra vez.', lla: 'Este código no abre lo que está guardado en GitHub. En Hub tocá Yo: si pide un código nuevo, sacalo de la PC. Si no, copialo otra vez y probá en un minuto.', llaw: 'Tocá acá para poner el código de nuevo', hue: 'Código del iPhone: {0}', bien: 'Listo', bienm: 'Ahora agregá Scriptable a tu pantalla de bloqueo o de inicio, tocá el recuadro y elegí Hub.' },
   en: { cual: '{0} · {1} of {2} done', marcado: 'Marked · {1} of {2} done', quita: 'Undo', prox: 'Next: {0} {1}', man: 'Tomorrow: {0} {1}', dia: 'of the day', agua: 'water', sue: 'sleep', nada: 'Nothing else today', hechos: '{0} of {1} done', vasos: 'Water {0}/{1}', dormir: 'Sleep {0}/{1}h', falta: 'Open Scriptable and tap Hub', tit: 'Connect to Hub', msg: 'In Hub tap Me, Options, Widget and “Copy the code”. Then paste it here.', ph: 'Paste the code', ok: 'Connect', no: 'Cancel', mal: 'That code is not complete. Copy it again.', red: 'No internet. Try again in a while.', per: 'GitHub no longer accepts this code. Copy the one in Hub again.', lla: 'This code does not open what is saved on GitHub. In Hub tap Me: if it asks for a new code, get it from the PC. If not, copy it again and try in a minute.', llaw: 'Tap here to enter the code again', hue: 'iPhone code: {0}', bien: 'Done', bienm: 'Now add Scriptable to your Lock Screen or Home Screen, tap the box and choose Hub.' },
@@ -99,8 +99,8 @@ const enlace = (k, que) => { let u; try { u = URLScheme.forRunningScript().split
 /* deja puestos los avisos que tocan y saca los que ya no; devuelve cuántos quedaron */
 async function pone(S, vez = 0) {
   const marcas0 = JSON.stringify(leeM().m);
-  const SOLOF = 'hub-solo-fechas', recs = conMarcas(S), ya = new Date(), s = AV.programa(recs, ya, idi, !(Keychain.contains(SOLOF) && Keychain.get(SOLOF) == HUB_W)), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.rep ? 'R' + a.rep : a.en, a.bot].join('|');
-  const hecha = k0 => { const p = AV.parte(AV.resuelve(k0, recs, ya)), r = p && recs.find(x => x.id == p.id); const q = r && AV.tomas(r, p.d)[p.i]; return !r || !r.act || !r.cel || !q || +q.x < r.f || AV.hecha(r, p.d, p.i); }, saca = [], dice = r => r.t + '|' + AV.boton(r, idi), otra = [];
+  const SOLOF = 'hub-solo-fechas', recs = conMarcas(S), ya = new Date(), s = await conHub(S) ? [] : AV.programa(recs, ya, idi, !(Keychain.contains(SOLOF) && Keychain.get(SOLOF) == HUB_W)), quiero = new Map(s.map(a => [a.id, a])), firma = a => [a.t, a.x, a.rep ? 'R' + a.rep : a.en, a.bot].join('|');
+  const hub = !s.length && Keychain.contains(VIVO) && Keychain.get(VIVO) == '1', hecha = k0 => { if (hub) return true; const p = AV.parte(AV.resuelve(k0, recs, ya)), r = p && recs.find(x => x.id == p.id); const q = r && AV.tomas(r, p.d)[p.i]; return !r || !r.act || !r.cel || !q || +q.x < r.f || AV.hecha(r, p.d, p.i); }, saca = [], dice = r => r.t + '|' + AV.boton(r, idi), otra = [];
   for (const n of await Notification.allPending()) { if (!n.identifier.startsWith('hub|')) continue; const u = n.userInfo || {}; if (/\|(luego|queda\w*)$/.test(n.identifier)) { const p = AV.parte(u.k), r = p && recs.find(x => x.id == p.id); if (hecha(u.k) || u.c < r.f) saca.push(n.identifier); else if (u.b ? u.b != dice(r) : n.title != r.t) otra.push([n, r, p]); continue; } const a = quiero.get(n.identifier); if (a && u.s == firma(a)) quiero.delete(n.identifier); else saca.push(n.identifier); }
   if (saca.length) await Notification.removePending(saca);
   /* los pospuestos que decían lo de antes se cambian, a la misma hora */
@@ -113,13 +113,19 @@ async function pone(S, vez = 0) {
   for (const a of quiero.values()) try { await avisa(a, firma(a)); } catch (e) {}
   /* si uno que no se quita quedó sin contestar y ya no está en la lista, vuelve; con el mismo nombre siempre, así nunca se juntan */
   const pend = (await Notification.allPending()).filter(n => /^hub\|.*\|(luego|queda\w*)$/.test(n.identifier)).map(rec).filter(Boolean).map(r => r.id); let sigue = {}; try { sigue = JSON.parse(Keychain.get(SIGUE)); } catch (e) {}
-  for (const r of recs) if (r.act && r.cel && !hay.has(r.id) && !pend.includes(r.id) && (r.fijo || cambio.has(r.id))) { const q = AV.pendientes(r, ya).pop(); if (!q || ya - q.x < 9e4 || !cambio.has(r.id) && sigue[r.id] && sigue[r.id][0] == q.k && ya - sigue[r.id][1] < 36e5) continue;
+  for (const r of recs) if (!hub && r.act && r.cel && !hay.has(r.id) && !pend.includes(r.id) && (r.fijo || cambio.has(r.id))) { const q = AV.pendientes(r, ya).pop(); if (!q || ya - q.x < 9e4 || !cambio.has(r.id) && sigue[r.id] && sigue[r.id][0] == q.k && ya - sigue[r.id][1] < 36e5) continue;
     try { await avisa({ id: `hub|${r.id}|sigue`, k: q.k, r: r.id, t: r.t, x: AV.cuerpo(r, q, idi), bot: AV.boton(r, idi), callado: !enWidget() || cambio.has(r.id) }, 'sigue'); sigue[r.id] = [q.k, +ya]; Keychain.set(SIGUE, JSON.stringify(sigue)); } catch (e) {} }
   /* control: si el iPhone entendió otro día u otra hora en los que se repiten, vuelve a ponerlos uno por uno, con fecha */
   if ([...quiero.values()].some(a => a.rep)) { const en = new Map(s.filter(a => a.rep).map(a => [a.id, a.en])); if ((await Notification.allPending()).some(n => en.has(n.identifier) && n.nextTriggerDate && en.get(n.identifier) > Date.now() + 6e4 && Math.abs(n.nextTriggerDate - en.get(n.identifier)) > 12e4)) { Keychain.set(SOLOF, HUB_W); return pone(S); } }
   /* si mientras tanto se contestó algo (el widget y el botón pueden andar a la vez), lo acomoda de nuevo */
   if (vez < 3 && JSON.stringify(leeM().m) != marcas0) return pone(S, vez + 1);
   return s.length;
+}
+/* cuando los avisos los manda Hub con su logo, acá no se pone ninguno. Si ese servicio deja de andar, vuelve a avisar Scriptable; sin internet vale lo último que se supo */
+async function conHub(S) {
+  const p = (S.ajustes || {}).push; if (!p || !p.ok) { Keychain.set(VIVO, '0'); return false; }
+  try { const c = parte(Keychain.get(LLAVE)), { q, t: s } = await pedido(c, 'vivo.txt'); if (q == 404) Keychain.set(VIVO, '0'); if (q == 200) { const o = abre(c, Data.fromBase64String(JSON.parse(s).content.replace(/\s/g, '')).toRawString()); Keychain.set(VIVO, o.ok && o.e == p.f && Date.now() - o.f < 26 * 36e5 ? '1' : '0'); } } catch (e) {}
+  return Keychain.contains(VIVO) && Keychain.get(VIVO) == '1';
 }
 async function avisa(a, s) {
   const n = new Notification(); n.identifier = a.id; n.title = a.t; n.body = a.x; n.sound = a.callado ? null : 'default'; n.threadIdentifier = 'hub|' + a.r; n.userInfo = { k: a.k, s, b: a.t + '|' + a.bot, c: Date.now() }; n.openURL = enlace(a.k, 'ver');
