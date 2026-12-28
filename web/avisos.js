@@ -6,9 +6,9 @@
   const fe = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, mas = (s, n) => { const d = fe(s); d.setDate(d.getDate() + n); return iso(d); };
   const FIJO = 5 * 6e4, LUEGO = 10 * 6e4, H = 36e5;
   const TX = {
-    es: { tome: 'Ya lo tomé', hice: 'Ya lo hice', cumplo: 'Lo estoy cumpliendo', luego: 'En 10 minutos', una: 'Es la única de hoy.', lleva: 'Llevás {0} de {1}.', sin: 'Sigue sin marcar.', sigue: 'Hub sigue abierto acá para avisarte.', abrir: 'Abrir Hub', salir: 'Salir', fin: 'Se terminan los avisos', finT: 'Tocá acá para que Hub ponga los de los próximos días.', cerrar: 'Cerrar', vuelve: 'Hasta que contestes, el aviso vuelve a aparecer.' },
-    en: { tome: 'I took it', hice: 'Done', cumplo: "I'm on it", luego: 'In 10 minutes', una: 'The only one today.', lleva: '{0} of {1} done.', sin: 'Still not marked.', sigue: 'Hub stays open here to remind you.', abrir: 'Open Hub', salir: 'Quit', fin: 'Reminders are running out', finT: 'Tap here so Hub can set the ones for the next days.', cerrar: 'Close', vuelve: 'The alert comes back until you answer.' },
-    pt: { tome: 'Já tomei', hice: 'Já fiz', cumplo: 'Estou cumprindo', luego: 'Em 10 minutos', una: 'É o único de hoje.', lleva: 'Você já fez {0} de {1}.', sin: 'Ainda não foi marcado.', sigue: 'O Hub continua aberto aqui para avisar você.', abrir: 'Abrir o Hub', salir: 'Sair', fin: 'Os avisos estão acabando', finT: 'Toque aqui para o Hub colocar os dos próximos dias.', cerrar: 'Fechar', vuelve: 'O aviso volta a aparecer até você responder.' },
+    es: { tome: 'Ya lo tomé', hice: 'Ya lo hice', cumplo: 'Lo estoy cumpliendo', luego: 'En 10 minutos', una: 'Es la única de hoy.', lleva: 'Llevás {0} de {1}.', sigue: 'Hub sigue abierto acá para avisarte.', abrir: 'Abrir Hub', salir: 'Salir', fin: 'Se terminan los avisos', finT: 'Tocá acá para que Hub ponga los de los próximos días.', cerrar: 'Cerrar', vuelve: 'Si cerrás sin contestar, el aviso queda.' },
+    en: { tome: 'I took it', hice: 'Done', cumplo: "I'm on it", luego: 'In 10 minutes', una: 'The only one today.', lleva: '{0} of {1} done.', sigue: 'Hub stays open here to remind you.', abrir: 'Open Hub', salir: 'Quit', fin: 'Reminders are running out', finT: 'Tap here so Hub can set the ones for the next days.', cerrar: 'Close', vuelve: 'If you close without answering, the alert stays.' },
+    pt: { tome: 'Já tomei', hice: 'Já fiz', cumplo: 'Estou cumprindo', luego: 'Em 10 minutos', una: 'É o único de hoje.', lleva: 'Você já fez {0} de {1}.', sigue: 'O Hub continua aberto aqui para avisar você.', abrir: 'Abrir o Hub', salir: 'Sair', fin: 'Os avisos estão acabando', finT: 'Toque aqui para o Hub colocar os dos próximos dias.', cerrar: 'Fechar', vuelve: 'Se fechar sem responder, o aviso continua.' },
   };
   const tx = (idi, k, ...v) => (TX[idi] || TX.es)[k].replace(/\{(\d)\}/g, (_, i) => v[i]);
   const boton = (r, idi) => r.botT || tx(idi, r.bot);
@@ -49,12 +49,12 @@
   /* iPhone: iOS guarda hasta 64 avisos por app, y uno que se repite ocupa un solo lugar para siempre.
      1. Cada vez del día va como aviso que se repite (todos los días, o uno por cada día de la semana elegido).
      2. Va con fecha solo cuando el próximo tiene que ser distinto: ya está marcado, o tiene que decir cuántos van hoy. También si no entran todos.
-     3. Lo que sobra insiste en los que no se quitan, primero los más cercanos.
+     Cada vez suena una sola vez: iOS no reemplaza un aviso por otro con distinto nombre, así que insistir los iba juntando de a montones.
      Si algo con fecha se puede terminar, el último aviso lo dice. */
-  const INSISTE = [5, 10, 15, 20, 30, 45, 60], TOPE = 58, REPITE = 34;
+  const TOPE = 58, REPITE = 48;
   function programa(recs, ya = new Date(), idi = 'es', repite = true) {
-    const l = recs.filter(r => r.act && r.cel), fijos = l.some(r => r.fijo), s = [], cuesta = r => r.veces * (r.dias ? r.dias.length : 1), van = new Set(), orden = (a, b) => a.q.x - b.q.x;
-    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi) + (n ? ' ' + tx(idi, 'sin') : ''), en: +x, bot: boton(r, idi) });
+    const l = recs.filter(r => r.act && r.cel), s = [], cuesta = r => r.veces * (r.dias ? r.dias.length : 1), van = new Set(), orden = (a, b) => a.q.x - b.q.x;
+    const aviso = ({ r, q }, x, n) => ({ id: 'hub|' + q.k + '|' + n, k: q.k, r: r.id, t: r.t, x: cuerpo(r, q, idi), en: +x, bot: boton(r, idi) });
     let lugar = REPITE; if (repite) for (const r of [...l].sort((a, b) => cuesta(a) - cuesta(b))) if (cuesta(r) <= lugar) { lugar -= cuesta(r); van.add(r); }
     const sueltas = [], cadenas = [];
     for (const r of l) {
@@ -67,15 +67,8 @@
         else { const c = lq.filter(o => !o.ok).slice(0, r.dias ? 1 : 5).map(q => ({ r, q })); sueltas.push(...c); if (c.length) cadenas.push(c); }
       }
     }
-    const libre = TOPE - s.length, base = sueltas.sort(orden).slice(0, fijos ? Math.max(Math.ceil(libre * .6), libre - 20) : libre), dentro = new Set(base);
+    const libre = TOPE - s.length, base = sueltas.sort(orden).slice(0, libre), dentro = new Set(base);
     for (const o of base) s.push(aviso(o, o.q.x, 0));
-    let quedan = TOPE - s.length; const ahora = l.filter(r => r.fijo).map(r => ({ r, q: vigente(r, ya) })).filter(o => o.q);
-    const siguen = l.filter(r => r.fijo && van.has(r)).flatMap(r => proximas(r, ya, 4).map(q => ({ r, q }))).concat(base.filter(o => o.r.fijo && !van.has(o.r))).sort(orden);
-    for (const o of [...ahora, ...siguen]) {
-      const sig = [...tomas(o.r, o.q.d)].find(q => q.x > o.q.x)?.x, t0 = +o.q.x, atras = ahora.includes(o);
-      const m = atras ? [...INSISTE, ...Array.from({ length: 44 }, (_, j) => 75 + j * 15)] : INSISTE; let puestos = 0;
-      for (const z of m) { const x = t0 + z * 6e4; if (quedan && puestos < 8 && x > +ya + 2e4 && !(sig && x >= +sig)) { quedan--; puestos++; s.push(aviso(o, x, z)); } }
-    }
     /* hasta cuándo alcanza lo que tiene fecha */
     const fin = [base.filter(o => !van.has(o.r)), ...cadenas.map(c => c.filter(o => dentro.has(o)))].map(c => c.length ? +c[c.length - 1].q.x : 0).filter(Boolean);
     if (fin.length) s.push({ id: 'hub|fin', k: '', r: 'fin', t: tx(idi, 'fin'), x: tx(idi, 'finT'), en: Math.min(...fin) + 6e4, bot: '' });

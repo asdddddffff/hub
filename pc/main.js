@@ -138,12 +138,13 @@ try{const o=JSON.parse(lee('avisos.json'));av={queda:!!o.queda,dicho:o.dicho||{}
 const anotaAv=()=>{for(const k in av.dicho)if((AV.parte(k)?.d||'')<AV.mas(AV.iso(new Date()),-2))delete av.dicho[k];try{escribe('avisos.json',JSON.stringify(av))}catch(e){console.error(e)}};
 escondida=av.queda&&process.argv.includes('--oculto');
 const responde=(k,que)=>{const v=vivos.get(k);if(que=='luego'){av.dicho[k]=Date.now()+AV.LUEGO;anotaAv()}else if(que=='hecho'){const p=AV.parte(k),r=p&&recs.find(x=>x.id==p.id);if(r)AV.pone(r,p.d,p.i,Date.now());if(win&&!win.isDestroyed())win.webContents.send('aviso',{k,ts:Date.now()})}if(que=='ver'&&recs.find(x=>x.id==AV.parte(k)?.id)?.dato){responde(k,'hecho');return muestra()} /* el de anotar un dato ya cumplió: se abre Hub para anotarlo */if(que=='ver'){av.dicho[k]=Date.now()+AV.FIJO;anotaAv();vivos.delete(k);v?.close();muestra()} /* abrirlo no es contestar: vuelve a los 5 minutos */ else{vivos.delete(k);v?.close()}};
-function suena(r,q){if(!Notification.isSupported())return;const k=q.k;av.dicho[k]=r.fijo?Date.now()+AV.FIJO:9e15;anotaAv();
-  const n=new Notification({id:k,title:r.t,body:AV.cuerpo(r,q,asp.idi),timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.boton(r,asp.idi)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
+const dice=r=>r.t+'|'+AV.boton(r,asp.idi)+'|'+r.fijo;
+function suena(r,q,callado){if(!Notification.isSupported())return;const k=q.k;av.dicho[k]=r.fijo?Date.now()+AV.FIJO:9e15;anotaAv();
+  const n=new Notification({id:k,title:r.t,body:AV.cuerpo(r,q,asp.idi),silent:!!callado,timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.boton(r,asp.idi)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
   n.on('action',(e,i)=>responde(k,(e?.actionIndex??i)==0?'hecho':'luego'));n.on('click',()=>responde(k,'ver'));n.on('failed',(_,e)=>{console.error('aviso:',e);win?.flashFrame(true)});
-  n.on('close',()=>{const v=vivos.get(k);if(v==n&&r.fijo){vivos.delete(k);av.dicho[k]=Date.now()+AV.FIJO;anotaAv()}}); /* los que no se quitan vuelven a los 5 minutos */
-  vivos.get(k)?.close();vivos.set(k,n);n.show()}
-function mira(){const ya=new Date(),van=new Set;for(const r of recs)if(r.pc&&r.act)for(const q of[AV.vigente(r,ya)])if(q){van.add(q.k);if(+ya>=(av.dicho[q.k]||0)+(vivos.has(q.k)?2*AV.FIJO:0))suena(r,q)} /* si sigue en pantalla insiste cada 15 minutos; si lo cerraron, a los 5 */
+  n.on('close',()=>{n.cerro=1;const v=vivos.get(k);if(v==n&&r.fijo){vivos.delete(k);av.dicho[k]=Date.now()+AV.FIJO;anotaAv()}}); /* los que no se quitan vuelven a los 5 minutos */
+  n.dice=dice(r);const otro=vivos.get(k);vivos.set(k,n);otro?.close();n.show()}
+function mira(){const ya=new Date(),van=new Set;for(const r of recs)if(r.pc&&r.act)for(const q of[AV.vigente(r,ya)])if(q){van.add(q.k);const v=vivos.get(q.k);if(v?!v.cerro&&v.dice!=dice(r):+ya>=(av.dicho[q.k]||0))suena(r,q,!!v)} /* si sigue en pantalla no manda otro; si lo cerraron sin contestar, vuelve a los 5 minutos; si cambió el recordatorio, lo cambia sin sonar */
   for(const[k,n]of vivos)if(!van.has(k)){vivos.delete(k);n.close()}}
 if(process.platform=='win32')try{Notification.handleActivation(d=>{const t=decodeURIComponent(d.arguments||'');for(const k of vivos.keys())if(t.includes(k))return responde(k,d.type=='action'?d.actionIndex?'luego':'hecho':'ver')})}catch(e){console.error(e)}
 function acomoda(){const q=av.queda;if(q&&!bandeja)try{bandeja=new Tray(nativeImage.createFromPath(path.join(__dirname,'recursos','icono.png')).resize({width:32,height:32}));bandeja.setToolTip('Hub');bandeja.on('click',muestra)}catch(e){console.error(e)}
