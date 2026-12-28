@@ -8,7 +8,9 @@ const lee=()=>{try{const f=JSON.parse(fs.readFileSync(ficha,'utf8'));return/^\d+
 const escribe=o=>{fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(ficha+'.tmp',JSON.stringify(o));fs.renameSync(ficha+'.tmp',ficha)};
 const archivo=v=>path.join(dir,`hub-${v}.asar`),propia=require('./package.json').version;
 globalThis.Version={dir,mayor,suma,lee,escribe,archivo,propia,en:propia,fs};
+/* si Hub ya está abierto, esto es solo un toque al ícono: se muestra la ventana y no cuenta como un arranque */
+if(!app.requestSingleInstanceLock())app.quit();else{
 let f=lee(),usa=null;
 if(f&&mayor(f.v,propia)&&(f.intentos||0)<2)try{if(suma(fs.readFileSync(archivo(f.v)))==f.sha256){escribe({...f,intentos:(f.intentos||0)+1});usa=f}}catch(e){console.error(e)}
 if(usa)try{globalThis.Version.en=usa.v;require(path.join(archivo(usa.v),'main.js'))}catch(e){console.error(e);escribe({...usa,intentos:9});app.relaunch();app.exit(0)}
-else require('./main.js');
+else require('./main.js')}

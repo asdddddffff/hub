@@ -4,9 +4,10 @@ const DEV=fs.existsSync(path.join(__dirname,'web'))?__dirname:path.join(__dirnam
 require(path.join(WEB,'version.js'));const V=globalThis.Version,HUB=globalThis.HUB;
 require('./sinc.js');const S=globalThis.Sinc;
 let win=null,escondida=false,maxi=false;
-if(!app.requestSingleInstanceLock())app.quit();
+/* Hub ya estaba abierto. El arranque de las instaladas viejas contó este toque como un intento fallido: se devuelve, o a los dos toques descarta la versión nueva */
+const unica=app.requestSingleInstanceLock();if(!unica){try{const f=V?.lee();if(f&&f.v==V.en&&f.intentos)V.escribe({...f,intentos:f.intentos-1})}catch(e){console.error(e)}app.quit()}
 const muestra=()=>{if(!win)return abrir();if(win.isMinimized())win.restore();win.show();if(maxi)win.maximize();maxi=escondida=false;win.focus()};
-app.on('second-instance',(_,a)=>{if(win&&!a.includes('--oculto'))muestra()});
+app.on('second-instance',(_,a)=>{if(a.includes('--oculto'))return;if(win)muestra();else escondida=false});
 app.commandLine.appendSwitch('no-proxy-server');app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.commandLine.appendSwitch('disable-component-update');app.commandLine.appendSwitch('disable-background-networking');app.commandLine.appendSwitch('disable-features','OptimizationHints,MediaRouter');
 const IDW='com.hub.planificador';app.setAppUserModelId(IDW);const CLSID='{7C1E5B0A-3D42-4F6B-9A57-2E8D41C60B93}';if(process.platform=='win32')try{app.setToastActivatorCLSID(CLSID)}catch(e){console.error(e)}
 protocol.registerSchemesAsPrivileged([{scheme:'hub',privileges:{standard:true,secure:true}}]);
@@ -108,12 +109,13 @@ ipcMain.handle('clima',async(e,a,o,q)=>{const f=x=>/^\d{4}-\d\d-\d\d$/.test(x);i
 
 /* ---- versiones nuevas: se bajan aparte, se comprueban y se usan al reabrir ---- */
 let nov={estado:''},buscando=false;
-const novedad=o=>{nov=o;if(o.estado=='lista'&&escondida&&!pedidos.size){app.relaunch({args:[...process.argv.slice(1).filter(x=>x!='--oculto'),'--oculto']});return app.quit()} /* escondida junto al reloj: se actualiza sin molestar */
+const alDia=()=>{if(nov.estado!='lista'||!escondida||pedidos.size)return false;app.relaunch({args:[...process.argv.slice(1).filter(x=>x!='--oculto'),'--oculto']});app.quit();return true}; /* escondida junto al reloj: se actualiza sin molestar */
+const novedad=o=>{nov=o;if(alDia())return;
   if(win&&!win.isDestroyed())win.webContents.send('novedad',nov)};
-async function busca(){if(buscando||!V||nov.estado=='lista')return;buscando=true;
+let ultB=0;async function busca(otra){if(buscando||!V||nov.estado=='lista')return;buscando=true;ultB=Date.now();
   try{novedad({estado:'buscando'});const r=await pide(SITIO+'pc/version.json?t='+Date.now(),{tope:1e5});if(r.s!=200)throw Error('sitio '+r.s);
     const m=JSON.parse(r.b),f=V.lee();if(!/^\d+\.\d+\.\d+$/.test(m.v)||!/^[0-9a-f]{64}$/.test(m.sha256))throw Error('ficha');
-    if(!V.mayor(m.v,V.en)||f&&f.v==m.v&&f.sha256==m.sha256&&(f.intentos||0)>=2)return novedad({estado:'aldia'});
+    if(!V.mayor(m.v,V.en))return novedad({estado:'aldia'});if(!otra&&f&&f.v==m.v&&f.sha256==m.sha256&&(f.intentos||0)>=2)return novedad({estado:'mal',v:m.v});
     if(+m.motor>+process.versions.electron.split('.')[0])return novedad({estado:'motor',v:m.v});
     novedad({estado:'bajando',v:m.v});const a=await pide(`${SITIO}pc/hub-${m.v}.asar?t=${m.sha256.slice(0,8)}`,{ms:180000});
     if(a.s!=200||V.suma(a.b)!=m.sha256)throw Error('descarga');
@@ -121,7 +123,7 @@ async function busca(){if(buscando||!V||nov.estado=='lista')return;buscando=true
   catch(e){console.error('versión:',e.message);novedad({estado:'error'})}finally{buscando=false}}
 function versionBien(){if(!V)return;const f=V.lee();if(f&&f.v==V.en&&f.intentos)V.escribe({...f,intentos:0});
   try{for(const x of V.fs.readdirSync(V.dir))if(/\.asar(\.tmp)?$/.test(x)&&x!=`hub-${f?.v}.asar`&&x!=`hub-${V.en}.asar`)V.fs.rmSync(path.join(V.dir,x),{force:true})}catch{}}
-ipcMain.on('version',(e,q)=>{if(!mia(e))return;if(q=='busca')busca();if(q=='estado')e.sender.send('novedad',nov);if(q=='usa'&&nov.estado=='lista'){app.relaunch({args:process.argv.slice(1).filter(x=>x!='--oculto')});app.quit()}});
+ipcMain.on('version',(e,q)=>{if(!mia(e))return;if(q=='busca')busca(true);if(q=='estado')e.sender.send('novedad',nov);if(q=='usa'&&nov.estado=='lista'){app.relaunch({args:process.argv.slice(1).filter(x=>x!='--oculto')});app.quit()}});
 ipcMain.once('anda',()=>{versionBien();setTimeout(busca,process.env.HUB_SITIO?500:6000);setInterval(busca,3*36e5)});
 
 /* ---- recordatorios: los avisos salen de acá, así suenan aunque la ventana esté escondida ---- */
@@ -161,7 +163,7 @@ function abrir(){
   if(b.max)escondida?maxi=true:win.maximize();
   const v=win;if(!escondida){win.once('ready-to-show',()=>win.show());setTimeout(()=>{if(!v.isDestroyed()&&!v.isVisible())v.show()},5000)}
   for(const s of['query-session-end','session-end'])win.on(s,()=>saliendo=true);
-  win.on('close',e=>{if(av.queda&&!saliendo){e.preventDefault();escondida=true;win.hide();if(!av.contado){av.contado=true;anotaAv();new Notification({title:'Hub',body:AV.tx(asp.idi,'sigue')}).show()}}try{escribe('ventana.json',JSON.stringify({...win.getNormalBounds(),max:win.isMaximized()}))}catch{}});
+  win.on('close',e=>{if(av.queda&&!saliendo){e.preventDefault();escondida=true;win.hide();if(!alDia()&&Date.now()-ultB>6e4)busca();if(!av.contado){av.contado=true;anotaAv();new Notification({title:'Hub',body:AV.tx(asp.idi,'sigue')}).show()}}try{escribe('ventana.json',JSON.stringify({...win.getNormalBounds(),max:win.isMaximized()}))}catch{}});
   win.on('closed',()=>win=null);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('hub://app/'))e.preventDefault()});
