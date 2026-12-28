@@ -2,13 +2,13 @@
    entera en cada cambio, así que acá se compara antes y después y se anima solo lo que cambió por algo que tocó la persona. */
 (raiz=>{
 const SUAVE='cubic-bezier(.22,1,.36,1)',REBOTE='cubic-bezier(.34,1.36,.64,1)',mq=raiz.matchMedia?.('(prefers-reduced-motion:reduce)'),quieto=()=>!mq||mq.matches||document.hidden;
-let toque=-1e9,filtra=false;for(const e of['pointerdown','keydown','submit'])addEventListener(e,()=>{toque=performance.now();filtra=false},true);
+let toque=-1e9,filtra=false,fijas=false;for(const e of['pointerdown','keydown','submit'])addEventListener(e,()=>{toque=performance.now();filtra=false},true);
 /* mientras se escribe en un buscador no se anima nada */
 addEventListener('input',e=>{filtra=e.target.type=='search'},true);
 const reciente=()=>performance.now()-toque<1500,va=(e,k,o)=>e?.animate?.(k,{easing:SUAVE,fill:'backwards',...o});
 const cada=(v,q,f)=>{const n={};return[...v.querySelectorAll(q)].map(e=>{const c=e.closest('.c')?.className||'',i=n[c]=(n[c]??-1)+1;return[c+'|'+i,e,f(e)]})};
 const cifra=e=>{const t=e.firstChild;return t?.nodeType==3&&/^[\d.,–\/]+( h)?$/.test(t.data)?t.data:null},llave=e=>[e.dataset.a,e.dataset.id,e.dataset.n].join(':');
-const filas=v=>[...v.querySelectorAll('.it,.racha,.nota,.rec,.rcd')].map(e=>{const b=e.matches('[data-a]')?e:e.querySelector('[data-a]');return[b?llave(b):'',e]});
+const filas=v=>[...v.querySelectorAll('.it,.racha,.nf,.rec,.rcd')].map(e=>{const b=e.matches('[data-a]')?e:e.querySelector('[data-a]');return[b?llave(b):'',e]});
 const ancho=e=>e.style.height||e.style.width;
 /* recuadro del día: nombre, fecha, temperatura, porcentaje y hasta dónde llegó el sol */
 const heroe=v=>{const h=v.querySelector('.he');if(!h)return null;const s=h.querySelector('.arco .ya');return{dn:h.querySelector('h1 small').textContent,fe:h.querySelector('h1').lastChild.textContent,t:h.querySelector('#clima b')?.textContent,pc:parseInt(h.querySelector('.arco .pc').textContent),sol:s?s.getTotalLength():null}};
@@ -16,7 +16,7 @@ const heroe=v=>{const h=v.querySelector('.he');if(!h)return null;const s=h.query
 const clavePlan=e=>e.dataset.id+(e.matches('.rep')?'|'+e.dataset.d:''),caja=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top}},lugar=e=>({x:parseFloat(e.style.left),y:parseFloat(e.style.top)}),GRUPOS=['.tabs','.idio .fila'];
 const sueltos=v=>[...v.querySelectorAll('h2 small')].map(e=>e.childNodes.length==1&&e.firstChild.nodeType==3?e.firstChild:null);
 const extra=v=>{const q=s=>v.querySelector(s),l=q('#lienzo'),cab=q('#cabeza'),m=q('.msjs');return{
-  fin:new Set([...v.querySelectorAll('[data-fin]')].map(e=>e.className)),tit:sueltos(v).map(t=>t?.data),lis:filas(v).filter(([k])=>k&&!/^top:/.test(k)).map(([k,e])=>({k,e,h:e.offsetHeight,p:e.parentNode})),
+  fin:new Set([...v.querySelectorAll('[data-fin]')].map(e=>e.className)),tit:sueltos(v).map(t=>t?.data),lis:filas(v).filter(([k])=>k&&!/^top:/.test(k)).map(([k,e])=>({k,e,h:e.offsetHeight,p:e.parentNode,y:caja(e).y-caja(e.parentNode).y})),
   rac:new Map(filas(v).map(([k,e])=>[k,e.querySelector('.puntos b')?.textContent])),ev:new Map([...v.querySelectorAll('.ev')].map(e=>[clavePlan(e),{...caja(e),e,d:e.closest('.col')?.dataset.dia}])),dh:[...v.querySelectorAll('.dh b')].map(e=>e.textContent),
   met:new Map([...v.querySelectorAll('.meta')].map(e=>[llave(e.querySelector('[data-a]')),caja(e)])),map:l&&{id:l.dataset.mapa,t:q('#mundo').style.transform,n:new Map([...l.querySelectorAll('.bu,.no')].map(e=>[e.dataset.id||'',lugar(e)]))},
   nota:q('.ed')?.dataset.nota,cha:m&&{id:m.dataset.cha,n:m.querySelectorAll('.msj').length},lado:q('.cla')?.classList.contains('abierta'),yo:q('[data-v=aj]')?[...v.querySelectorAll('.g>.c')].map(e=>e.offsetHeight):null,anio:q('[data-a=anioV][aria-pressed=true]')?.textContent,pal:q('.palabra')?.textContent,
@@ -73,6 +73,8 @@ function detalles(v,f){const q=s=>v.querySelector(s);
   if(f.cab&&q('#cabeza')?.value===''){const t=q('#cabeza'),s=getComputedStyle(t),g=document.createElement('div');g.className='t-texto t-fan';g.ariaHidden='true';g.textContent=f.cab.t;Object.assign(g.style,{left:f.cab.r.left+'px',top:f.cab.r.top+'px',width:f.cab.r.width+'px',height:f.cab.r.height+'px',font:s.font,padding:s.padding,color:s.color});document.body.append(g);seVa(g,[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:'translateY(-14px)',filter:'blur(3px)'}],{duration:250})}
   if(f.pal&&q('.palabra')&&q('.palabra').textContent!=f.pal)numero(q('.palabra').firstChild,f.pal,1,1);
   salen(v,f);
+  /* mismas filas en otro orden (una marcada que baja): cada una va a su lugar nuevo */
+  if(!fijas){const ah=filas(v).filter(([k])=>k&&!/^top:/.test(k)),an=new Map(f.lis.map(x=>[x.k,x.y]));if(ah.length==f.lis.length&&ah.every(([k])=>an.has(k))&&ah.some(([k],i)=>k!=f.lis[i].k))for(const[k,e]of ah){const d=an.get(k)-(caja(e).y-caja(e.parentNode).y);if(e.matches('.it,.nf')&&Math.abs(d)>2)va(e,[{translate:`0px ${d}px`},{translate:'0px 0px'}],{duration:300})}}fijas=false;
   const ev=new Set;for(const e of v.querySelectorAll('.ev')){const k=clavePlan(e),a=f.ev.get(k),p=caja(e);ev.add(k);if(!a)va(e,APARECE,{duration:250});else if(Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>2)va(e,[{translate:`${a.x-p.x}px ${a.y-p.y}px`},{translate:'0px 0px'}],{duration:250})}
   for(const[k,a]of f.ev)if(!ev.has(k)&&a.d){const c=q(`.col[data-dia="${a.d}"]`);if(c){c.append(fantasma(a.e));seVa(a.e,[{opacity:1,scale:1},{opacity:0,scale:.96}],{duration:150})}}
   for(const e of v.querySelectorAll('.meta')){const a=f.met.get(llave(e.querySelector('[data-a]'))),p=caja(e);if(!a)va(e,APARECE,{duration:250});else if(Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>40)va(e,[{translate:`${a.x-p.x}px ${a.y-p.y}px`},{translate:'0px 0px'}],{duration:300})}
@@ -104,5 +106,5 @@ const sacude=e=>{if(!e||quieto())return;e.getAnimations?.().forEach(a=>a.cancel(
 const desliza=(e,f)=>{const a=e&&getComputedStyle(e).transform;f();if(e&&!quieto())va(e,[{transform:a},{transform:e.style.transform}],{duration:250})};
 /* cambio de colores: un solo fundido de toda la pantalla */
 const funde=f=>{if(quieto()||!document.startViewTransition)return f();document.startViewTransition(f).ready?.catch(()=>{})};
-raiz.Mov={foto,sigue,sacude,quieto,aparece,texto,desliza,funde};
+raiz.Mov={yaEstan:()=>{fijas=true},foto,sigue,sacude,quieto,aparece,texto,desliza,funde};
 })(globalThis);

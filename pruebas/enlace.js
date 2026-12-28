@@ -7,7 +7,7 @@ const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no
 const listo=async(f,t=9000)=>{for(const f0=Date.now();Date.now()-f0<t;await w(150))if(await f().catch(()=>0))return true;return false};
 (async()=>{let[a,p]=await pc();
 ok('PC arranca vacía',await p.evaluate(()=>document.querySelector('.he')&&!/Gimnasio lunes|Escribir media/.test(document.body.innerText)));
-await p.fill('#nplan','dentista hoy 16hs').catch(async()=>{await p.locator('[data-f=fplan] input').fill('dentista hoy 16hs')});await p.locator('[data-f=fplan] input').press('Enter');await p.click('[data-a=agua][data-n="1"]');await w(300);
+await p.fill('#nplan','dentista hoy 16hs').catch(async()=>{await p.locator('[data-f=fplan] .in').fill('dentista hoy 16hs')});await p.locator('[data-f=fplan] .in').press('Enter');await p.click('[data-a=agua][data-n="1"]');await w(300);
 await p.evaluate(()=>location.hash='yo');await p.click('[data-a=enlazar]');await p.waitForSelector('#codigo');const cod=await p.textContent('#codigo');ok('código '+cod.length,/^[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(cod));await w(500);await p.screenshot({path:'/tmp/s-pc-yo.png'});
 const b=await chromium.launch(),c=await b.newContext({locale:'es-AR',...devices['Pixel 7']});let red=true;
 await c.route('https://hub.app.local/**',r=>{const f=path.join(W,new URL(r.request().url()).pathname);r.fulfill(fs.existsSync(f)?{body:fs.readFileSync(f),contentType:f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'font/woff2'}:{status:404})});
@@ -15,7 +15,7 @@ await c.exposeFunction('__red',(url,q)=>red?new Promise(r=>{const x=http.request
 await c.addInitScript(ip=>{window.Nativo={leer:()=>localStorage.getItem('arch'),guardar:s=>localStorage.setItem('arch',s),nombre:()=>'Pixel 7',copiar(){},dictar(){__dictado('comprar pan')},pedir:(i,u,q)=>{__red(u,q).then(r=>__nat(i,r))},buscar:i=>setTimeout(()=>__nat(i,{l:['127.0.0.1',ip]}),50)}},ipR);
 const m=await c.newPage();m.on('pageerror',e=>console.log('ERROR CEL',e.message));m.on('console',x=>/error|warn/.test(x.type())&&console.log('consola CEL',x.text()));
 await m.goto('https://hub.app.local/index.html');await m.waitForSelector('.he');
-await m.locator('[data-f=flista] input').fill('Desde el celu');await m.locator('[data-f=flista] input').press('Enter');await m.evaluate(()=>location.hash='yo');await m.waitForSelector('#fcon');await m.screenshot({path:'/tmp/s-cel-yo.png'});
+await m.locator('[data-f=flista] .in').fill('Desde el celu');await m.locator('[data-f=flista] .in').press('Enter');await m.evaluate(()=>location.hash='yo');await m.waitForSelector('#fcon');await m.screenshot({path:'/tmp/s-cel-yo.png'});
 await m.fill('#cod','AAAAA-BBBBB');await m.click('#fcon .p.a');ok('código equivocado avisa',await listo(async()=>/no coincide/.test(await m.textContent('#con'))));
 await m.click('[data-a=olvidar]');await m.fill('#cod',cod.toLowerCase().replace('-',' '));await m.click('#fcon .p.a');ok('código bueno conecta',await listo(async()=>/Última vez/.test(await m.textContent('#con'))));
 await m.screenshot({path:'/tmp/s-cel-ok.png'});
@@ -24,7 +24,7 @@ let[x,y]=await dat();ok('primera unión: los dos tienen todo',x.plan.length==1&&
 ok('la PC muestra el celular',await listo(async()=>/Pixel 7 conectado/.test(await p.innerText('#v'))));
 // sin red: cambios en los dos
 red=false;const hoyC=q=>q.evaluate(()=>location.hash='hoy');await hoyC(p);await hoyC(m);await w(200);
-await p.click('[data-a=agua][data-n="1"]');await p.locator('[data-f=flista] input').fill('Desde la PC');await p.locator('[data-f=flista] input').press('Enter');
+await p.click('[data-a=agua][data-n="1"]');await p.locator('[data-f=flista] .in').fill('Desde la PC');await p.locator('[data-f=flista] .in').press('Enter');
 await m.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await m.locator('.pl [data-a=plan]').first().click();await m.click('[data-a=mic]');ok('dictado',await m.inputValue('#cabeza')=='comprar pan');await w(400);
 [x,y]=await dat();ok('sin WiFi cada uno sigue solo',y.lista.length==2&&x.lista.length==1);
 red=true;await m.evaluate(()=>location.hash='yo');await m.click('[data-a=ahora]');

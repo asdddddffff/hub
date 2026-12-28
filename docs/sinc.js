@@ -18,6 +18,7 @@ function fusion(base,a,b,k){
     p.forEach(x=>{va(x.id)});q.forEach((y,i)=>{if(ya.has(y.id))return;const prev=q[i-1]&&r.findIndex(z=>z.id==q[i-1].id),n=r.length;va(y.id);if(r.length>n){const z=r.pop();r.splice(prev===undefined?0:prev<0?r.length:prev+1,0,z)}});
     return r}
   if(Array.isArray(a)&&Array.isArray(b)&&a.length==b.length&&(a.length==8&&typeof a[0]=='number'||esObj(a[0])))return a.map((x,i)=>fusion(base?.[i],x,b[i]));
+  if(esObj(a)&&esObj(b)&&a.p&&b.p&&a.c!=b.c&&a.c!=base?.c&&b.c!=base?.c)return(b.f||0)>(a.f||0)?b:a; /* con contraseña no se puede unir por dentro: queda lo último */
   if(esObj(a)&&esObj(b)){const o={},z=esObj(base)?base:{};for(const c of new Set([...Object.keys(a),...Object.keys(b)])){const v=fusion(z[c],a[c],b[c],c);if(v!==undefined)o[c]=v}return o}
   if(SUMA.includes(k)&&typeof a=='number'&&typeof b=='number')return Math.max(0,a+b-(+base||0));
   if(TEXTO.includes(k)&&typeof a=='string'&&typeof b=='string')return a.includes(b)?a:b.includes(a)?b:a+(k=='x'?'\n\n':' ')+b;

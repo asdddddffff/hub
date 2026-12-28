@@ -6,7 +6,7 @@ require('../web/sinc.js');(async()=>{const g=await require('./github.js')(()=>R+
 const pc=async()=>{const a=await _electron.launch({executablePath:EL,args:['--no-sandbox','--lang=es',process.env.HUB_APP||R+'/pc'],env:{...process.env,HUB_DATOS:D,HUB_API:g.url,HUB_SITIO:g.url+'/hub/'}}),p=await a.firstWindow();p.on('pageerror',e=>console.log('ERROR PC',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log('consola PC',m.text()));await p.waitForSelector('.he');return[a,p]};
 let[a,p]=await pc();const va=(q,h)=>q.evaluate(h=>{location.hash=h},h);
 await a.evaluate(({shell})=>{globalThis.abiertos=[];shell.openExternal=u=>{globalThis.abiertos.push(u)}});
-await p.locator('[data-f=flista] input').fill('De la PC');await p.locator('[data-f=flista] input').press('Enter');await va(p,'yo');
+await p.locator('[data-f=flista] .in').fill('De la PC');await p.locator('[data-f=flista] .in').press('Enter');await va(p,'yo');
 await p.click('[data-id=datos]');await p.click('[data-id=permiso]');await w(200);const ab=await a.evaluate(()=>globalThis.abiertos);ok('abre las páginas de GitHub',ab.length==2&&ab.every(u=>u.startsWith('https://github.com/')));
 await p.screenshot({path:'/tmp/n-pc-1.png',fullPage:true});
 const con=async t=>{await p.fill('#tok',t);await p.click('#ftok .p.a')},av=q=>q.textContent('#toast');
@@ -30,7 +30,7 @@ ok('el iPhone trae los datos',await listo(async()=>(await S(m)).lista[0].t=='De 
 const agua=o=>Object.values(o.dias)[0]?.agua||0,ya=async q=>{await va(q,'yo');await q.click('[data-a=ahoraN]')};
 await va(m,'hoy');await m.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await ya(m);await listo(async()=>g.puts==2);await ya(p);ok('del iPhone a la PC',await listo(async()=>agua(await S(p))==2));
 // los dos sin internet
-g.red=false;await va(p,'hoy');await va(m,'hoy');await p.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await m.locator('[data-f=flista] input').fill('Del iPhone');await m.locator('[data-f=flista] input').press('Enter');await ya(p);ok('sin internet avisa',await listo(async()=>/Sin internet/.test(await p.textContent('#nube'))));
+g.red=false;await va(p,'hoy');await va(m,'hoy');await p.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await m.click('[data-a=agua][data-n="1"]');await m.locator('[data-f=flista] .in').fill('Del iPhone');await m.locator('[data-f=flista] .in').press('Enter');await ya(p);ok('sin internet avisa',await listo(async()=>/Sin internet/.test(await p.textContent('#nube'))));
 g.red=true;await Promise.all([ya(p),ya(m)]);ok('cambios a la vez se unen (2+1+2=5)',await listo(async()=>{const[x,y]=[await S(p),await S(m)];if(agua(x)==5&&agua(y)==5&&x.lista.length==2&&y.lista.length==2)return 1;await w(1500);await ya(p);await ya(m)},20000));
 // GitHub contesta con una copia vieja
 await w(500);await va(p,'hoy');await p.click('[data-a=agua][data-n="1"]');const n0=g.puts;await ya(p);await listo(async()=>g.puts>n0);g.viejo=true;await ya(p);await w(1200);ok('una respuesta atrasada no pisa nada',agua(await S(p))==6);g.viejo=false;

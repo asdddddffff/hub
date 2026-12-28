@@ -107,6 +107,11 @@ ipcMain.handle('lugar',e=>!mia(e)||process.platform!='win32'?{e:'falla'}:new Pro
 ipcMain.handle('clima',async(e,a,o,q)=>{const f=x=>/^\d{4}-\d\d-\d\d$/.test(x);if(!mia(e)||!(Math.abs(a)<=90&&Math.abs(o)<=180)||q&&!(f(q.desde)&&f(q.hasta)))return null;
   try{const r=await pide(`${process.env.HUB_CLIMA||(q?.viejo?'https://archive-api.open-meteo.com':'https://api.open-meteo.com')}/v1/${q?.viejo?'archive':'forecast'}?latitude=${+a}&longitude=${+o}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&${q?`start_date=${q.desde}&end_date=${q.hasta}`:'current=temperature_2m,weather_code&forecast_days=16'}`,{ms:q?.viejo?60000:20000,tope:1e6});return r.s==200?JSON.parse(r.b.toString()):null}catch{return null}});
 
+/* ---- hablar: abre el dictado de Windows (la tecla Windows y la H) sobre el campo que está elegido ---- */
+const TECLAS=`Add-Type -Name K -Namespace Hub -MemberDefinition '[DllImport("user32.dll")]public static extern void keybd_event(byte b,byte s,uint f,System.UIntPtr e);'
+$z=[UIntPtr]::Zero;[Hub.K]::keybd_event(0x5B,0,1,$z);[Hub.K]::keybd_event(0x48,0,0,$z);[Hub.K]::keybd_event(0x48,0,2,$z);[Hub.K]::keybd_event(0x5B,0,3,$z)`;
+ipcMain.handle('dictar',e=>!mia(e)||!win.isFocused()||process.platform!='win32'?false:new Promise(ok=>execFile('powershell.exe',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from('$ProgressPreference="SilentlyContinue";$ErrorActionPreference="Stop";'+TECLAS,'utf16le').toString('base64')],{timeout:15000,windowsHide:true},x=>ok(!x))));
+
 /* ---- versiones nuevas: se bajan aparte, se comprueban y se usan al reabrir ---- */
 let nov={estado:''},buscando=false;
 const alDia=()=>{if(nov.estado!='lista'||!escondida||pedidos.size)return false;app.relaunch({args:[...process.argv.slice(1).filter(x=>x!='--oculto'),'--oculto']});app.quit();return true}; /* escondida junto al reloj: se actualiza sin molestar */
@@ -132,7 +137,7 @@ let recs=[],av={queda:false,dicho:{}},bandeja=null,saliendo=false;const vivos=ne
 try{const o=JSON.parse(lee('avisos.json'));av={queda:!!o.queda,dicho:o.dicho||{},contado:!!o.contado}}catch{}
 const anotaAv=()=>{for(const k in av.dicho)if((AV.parte(k)?.d||'')<AV.mas(AV.iso(new Date()),-2))delete av.dicho[k];try{escribe('avisos.json',JSON.stringify(av))}catch(e){console.error(e)}};
 escondida=av.queda&&process.argv.includes('--oculto');
-const responde=(k,que)=>{const v=vivos.get(k);if(que=='luego'){av.dicho[k]=Date.now()+AV.LUEGO;anotaAv()}else if(que=='hecho'){const p=AV.parte(k),r=p&&recs.find(x=>x.id==p.id);if(r)AV.pone(r,p.d,p.i,Date.now());if(win&&!win.isDestroyed())win.webContents.send('aviso',{k,ts:Date.now()})}if(que=='ver'){av.dicho[k]=Date.now()+AV.FIJO;anotaAv();vivos.delete(k);v?.close();muestra()} /* abrirlo no es contestar: vuelve a los 5 minutos */ else{vivos.delete(k);v?.close()}};
+const responde=(k,que)=>{const v=vivos.get(k);if(que=='luego'){av.dicho[k]=Date.now()+AV.LUEGO;anotaAv()}else if(que=='hecho'){const p=AV.parte(k),r=p&&recs.find(x=>x.id==p.id);if(r)AV.pone(r,p.d,p.i,Date.now());if(win&&!win.isDestroyed())win.webContents.send('aviso',{k,ts:Date.now()})}if(que=='ver'&&recs.find(x=>x.id==AV.parte(k)?.id)?.dato){responde(k,'hecho');return muestra()} /* el de anotar un dato ya cumplió: se abre Hub para anotarlo */if(que=='ver'){av.dicho[k]=Date.now()+AV.FIJO;anotaAv();vivos.delete(k);v?.close();muestra()} /* abrirlo no es contestar: vuelve a los 5 minutos */ else{vivos.delete(k);v?.close()}};
 function suena(r,q){if(!Notification.isSupported())return;const k=q.k;av.dicho[k]=r.fijo?Date.now()+AV.FIJO:9e15;anotaAv();
   const n=new Notification({id:k,title:r.t,body:AV.cuerpo(r,q,asp.idi),timeoutType:r.fijo?'never':'default',icon:path.join(__dirname,'recursos','icono.png'),actions:[{type:'button',text:AV.boton(r,asp.idi)},{type:'button',text:AV.tx(asp.idi,'luego')}]});
   n.on('action',(e,i)=>responde(k,(e?.actionIndex??i)==0?'hecho':'luego'));n.on('click',()=>responde(k,'ver'));n.on('failed',(_,e)=>{console.error('aviso:',e);win?.flashFrame(true)});
@@ -170,7 +175,7 @@ function abrir(){
   win.webContents.on('context-menu',(_,p)=>{if(p.isEditable||p.selectionText)Menu.buildFromTemplate([{label:MENU[asp.idi][0],role:'cut',enabled:p.editFlags.canCut},{label:MENU[asp.idi][1],role:'copy',enabled:p.editFlags.canCopy},{label:MENU[asp.idi][2],role:'paste',enabled:p.editFlags.canPaste}]).popup()});
   win.loadURL('hub://app/index.html')}
 app.whenReady().then(()=>{
-  if(process.platform=='win32')try{require('./accesos.js')({shell,id:IDW,exe:process.execPath,clsid:CLSID,escritorio:app.getPath('desktop'),appdata:app.getPath('appData')})}catch(e){console.error(e)}
+  if(process.platform=='win32')try{const ac=require('./accesos.js');ac.logo({execFile,id:IDW,clsid:CLSID,png:path.join(__dirname,'recursos','icono.png'),carpeta:app.getPath('userData')});ac.une({shell,id:IDW,exe:process.execPath,clsid:CLSID,escritorio:app.getPath('desktop'),appdata:app.getPath('appData')})}catch(e){console.error(e)}
   try{asp=aspOk(JSON.parse(lee('aspecto.json')))||asp}catch{}nativeTheme.themeSource=asp.claro?'light':'dark';Menu.setApplicationMenu(null);
   protocol.handle('hub',q=>{const u=new URL(q.url),f=path.normalize(path.join(WEB,decodeURIComponent(u.pathname)));if(u.host!='app'||!f.startsWith(WEB+path.sep))return new Response('',{status:404});return net.fetch(pathToFileURL(f).href)});
   session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);

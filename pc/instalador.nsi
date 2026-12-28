@@ -2,7 +2,7 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
-!define V "1.13.7"
+!define V "1.14.0"
 !define CLAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Hub-Planificador"
 Name "Hub"
 OutFile "../salida/Hub-Instalador.exe"
@@ -73,4 +73,5 @@ Section "Uninstall"
   Delete "$INSTDIR\*.*"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${CLAVE}"
+  DeleteRegKey HKCU "Software\Classes\AppUserModelId\com.hub.planificador"
 SectionEnd
