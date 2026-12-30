@@ -10,3 +10,5 @@ class_name = "Avisador"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Avisador"]
+[observability]
+enabled = true
